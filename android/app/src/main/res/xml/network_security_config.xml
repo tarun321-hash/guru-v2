@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- android/app/src/main/res/xml/network_security_config.xml -->
+
+<network-security-config>
+
+    <!-- ══ Your API server ════════════════════════════════════════════════ -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">gurujionline.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </domain-config>
+
+    <!-- ══ Base: strict HTTPS for everything else ═════════════════════════ -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+</network-security-config>
