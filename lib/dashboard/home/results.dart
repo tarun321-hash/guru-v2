@@ -412,7 +412,7 @@ class _ResultsPageState extends State<ResultsPage> {
   Color _badgeColor(String tag) {
     switch (tag.toUpperCase()) {
       case 'HS':
-        return Colors.purple;
+        return Colors.deepOrange;
       case 'FS':
         return Colors.green;
       case 'SD':
@@ -490,23 +490,37 @@ class _ResultsPageState extends State<ResultsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
-        backgroundColor: Colors.deepOrange,
-        leading: const BackButton(color: Colors.white),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        surfaceTintColor: Colors.white,
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.deepOrange),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
         title: const Text(
           'My Game History',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(
+            color: Colors.black87,
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+          ),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.filter_alt, color: Colors.white),
+            icon: const Icon(
+              Icons.filter_alt_outlined,
+              color: Colors.deepOrange,
+            ),
             onPressed: _pickDate,
             tooltip: 'Filter Date',
           ),
         ],
       ),
       body: RefreshIndicator(
+        color: Colors.deepOrange,
         onRefresh: () async {
           final f = _fetchResults();
           setState(() => _futureResults = f);
@@ -589,16 +603,16 @@ class _ResultsPageState extends State<ResultsPage> {
 
   Widget _buildResultsList(List<ResultEntry> results, {String? notice}) {
     return ListView.builder(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       itemCount: results.length + (notice == null ? 0 : 1),
       itemBuilder: (context, i) {
         if (notice != null && i == 0) {
           return Container(
-            margin: const EdgeInsets.only(bottom: 8),
+            margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: Colors.orange.shade50,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Colors.orange.shade200),
             ),
             child: Row(
@@ -631,6 +645,7 @@ class _ResultsPageState extends State<ResultsPage> {
         final resultIndex = notice == null ? i : i - 1;
         final r = results[resultIndex];
         final isWin = r.result.toLowerCase().startsWith('you win');
+        final isPending = r.result.toLowerCase().contains('pending');
         double displayPay = r.winPay;
         if (isWin && displayPay <= 0) {
           final rate = _payoutRates[r.badge] ?? 0.0;
@@ -649,132 +664,242 @@ class _ResultsPageState extends State<ResultsPage> {
                 ? '₹${r.amount.toStringAsFixed(0)}'
                 : '₹${r.amount.toStringAsFixed(2)}';
 
+        final Color accentColor = _badgeColor(r.badge);
+        final Color statusBg =
+            isWin
+                ? Colors.green.shade50
+                : (isPending ? Colors.orange.shade50 : Colors.red.shade50);
+        final Color statusFg =
+            isWin
+                ? Colors.green.shade700
+                : (isPending ? Colors.orange.shade800 : Colors.red.shade700);
+
         return RepaintBoundary(
-          child: Card(
+          child: Container(
             margin: const EdgeInsets.symmetric(vertical: 8),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border(left: BorderSide(color: accentColor, width: 5)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.06),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-            elevation: 4,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 12,
-                    horizontal: 16,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: Colors.deepOrange,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(12),
-                    ),
-                  ),
-                  child: Row(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header: badge chip + divider + game name + icon
+                  Row(
                     children: [
-                      Chip(
-                        label: Text(_getDisplayBadge(r)),
-                        labelStyle: const TextStyle(color: Colors.white),
-                        backgroundColor: _badgeColor(r.badge),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              accentColor,
+                              accentColor.withOpacity(0.75),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          _getDisplayBadge(r),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
+                      Container(
+                        width: 1,
+                        height: 20,
+                        color: Colors.grey.shade300,
+                      ),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           r.game,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: Colors.black87,
                             fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                            fontSize: 17,
                           ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.deepOrange.shade50,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.history,
+                          size: 18,
+                          color: Colors.deepOrange.shade400,
                         ),
                       ),
                     ],
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
+                  const SizedBox(height: 12),
+                  // Date banner
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.deepOrange.shade50,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.calendar_today_rounded,
+                          size: 15,
+                          color: Colors.deepOrange.shade400,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          r.dateDisp,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Column(
+                  const SizedBox(height: 14),
+                  // Value boxes
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Expanded(
+                        flex: 3,
+                        child: _buildValueBox(_getLabelForEntry(r), r.digits),
+                      ),
+                      const SizedBox(width: 10),
+                      if (isFamilyCard) ...[
+                        Expanded(
+                          flex: 2,
+                          child: _buildValueBox('Amt', displayIndivAmt),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          flex: 2,
+                          child: _buildValueBox('Total Amt', displayTotalAmt),
+                        ),
+                      ] else
+                        Expanded(
+                          flex: 2,
+                          child: _buildValueBox('Total Amt', displayTotalAmt),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  // Time, session pill, status pill
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.schedule,
+                        color: Colors.grey.shade500,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 4),
                       Text(
-                        r.dateDisp,
-                        style: const TextStyle(fontStyle: FontStyle.italic),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: _buildLabelValue(
-                              _getLabelForEntry(r),
-                              r.digits,
-                            ),
-                          ),
-                          if (isFamilyCard) ...[
-                            Expanded(
-                              flex: 2,
-                              child: _buildLabelValue('Amt', displayIndivAmt),
-                            ),
-                            Expanded(
-                              flex: 2,
-                              child: _buildLabelValue(
-                                'Total Amt',
-                                displayTotalAmt,
-                              ),
-                            ),
-                          ] else
-                            Expanded(
-                              flex: 2,
-                              child: _buildLabelValue(
-                                'Total Amt',
-                                displayTotalAmt,
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.schedule,
-                            color: Colors.grey,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            r.timeDisp,
-                            style: const TextStyle(color: Colors.grey),
-                          ),
-                          const SizedBox(width: 24),
-                          const Icon(Icons.sync, color: Colors.grey, size: 16),
-                          const SizedBox(width: 4),
-                          Text(
-                            r.session.toUpperCase(),
-                            style: const TextStyle(fontStyle: FontStyle.italic),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        resultLine,
+                        r.timeDisp,
                         style: TextStyle(
-                          color:
-                              isWin
-                                  ? Colors.green
-                                  : (r.result.toLowerCase().contains('pending')
-                                      ? Colors.orange
-                                      : Colors.red),
-                          fontWeight: FontWeight.bold,
+                          color: Colors.grey.shade600,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.green.shade200),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.sync,
+                              color: Colors.green.shade600,
+                              size: 13,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              r.session.toUpperCase(),
+                              style: TextStyle(
+                                color: Colors.green.shade700,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: statusBg,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: statusFg,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  resultLine,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: statusFg,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -782,17 +907,45 @@ class _ResultsPageState extends State<ResultsPage> {
     );
   }
 
-  Widget _buildLabelValue(
-    String label,
-    String value, [
-    Color valueColor = Colors.black87,
-  ]) {
+  Widget _buildValueBox(String label, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 4),
-        Text(value, style: TextStyle(color: valueColor)),
+        Row(
+          children: [
+            Container(
+              width: 6,
+              height: 6,
+              decoration: const BoxDecoration(
+                color: Colors.deepOrange,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            value,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              color: Colors.black87,
+            ),
+          ),
+        ),
       ],
     );
   }

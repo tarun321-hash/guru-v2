@@ -47,14 +47,15 @@ class _GameRatesPageState extends State<GameRatesPage> {
 
         if (mounted) {
           setState(() {
-            rates = ratesData
-                .map(
-                  (item) => {
-                    'game': item['game'].toString(),
-                    'rate': item['rate'].toString(),
-                  },
-                )
-                .toList();
+            rates =
+                ratesData
+                    .map(
+                      (item) => {
+                        'game': item['game'].toString(),
+                        'rate': item['rate'].toString(),
+                      },
+                    )
+                    .toList();
             isLoading = false;
           });
         }
@@ -174,10 +175,7 @@ class _GameRatesPageState extends State<GameRatesPage> {
                   Positioned(
                     left: 0,
                     bottom: 0,
-                    child: Transform.rotate(
-                      angle: -0.35,
-                      child: _buildDie(),
-                    ),
+                    child: Transform.rotate(angle: -0.35, child: _buildDie()),
                   ),
                   Positioned(
                     left: 22,
@@ -251,7 +249,6 @@ class _GameRatesPageState extends State<GameRatesPage> {
       ),
       child: Row(
         children: [
-          
           Padding(
             padding: const EdgeInsets.all(12),
             child: Container(
@@ -365,52 +362,56 @@ class _GameRatesPageState extends State<GameRatesPage> {
         children: [
           _buildHeader(),
           Expanded(
-            child: isLoading
-                ? const Center(
-                    child: CircularProgressIndicator(color: Colors.deepOrange),
-                  )
-                : errorMessage.isNotEmpty
-                    ? ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        children: [
-                          const SizedBox(height: 88),
-                          Icon(
-                            Icons.wifi_off_rounded,
-                            size: 46,
-                            color: Colors.grey.shade500,
-                          ),
-                          const SizedBox(height: 16),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 28),
-                            child: Text(
-                              'Unable to connect. Please check your internet connection and try again.',
-                              style: const TextStyle(
-                                color: Colors.black87,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          Center(
-                            child: ElevatedButton.icon(
-                              onPressed: _fetchGameRates,
-                              icon: const Icon(Icons.refresh),
-                              label: const Text('Try again'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.deepOrange,
-                                foregroundColor: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    : RefreshIndicator(
-                        onRefresh: _fetchGameRates,
+            child:
+                isLoading
+                    ? const Center(
+                      child: CircularProgressIndicator(
                         color: Colors.deepOrange,
-                        child: rates.isEmpty
-                            ? ListView(
+                      ),
+                    )
+                    : errorMessage.isNotEmpty
+                    ? ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        const SizedBox(height: 88),
+                        Icon(
+                          Icons.wifi_off_rounded,
+                          size: 46,
+                          color: Colors.grey.shade500,
+                        ),
+                        const SizedBox(height: 16),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 28),
+                          child: Text(
+                            'Unable to connect. Please check your internet connection and try again.',
+                            style: const TextStyle(
+                              color: Colors.black87,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        Center(
+                          child: ElevatedButton.icon(
+                            onPressed: _fetchGameRates,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Try again'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.deepOrange,
+                              foregroundColor: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                    : RefreshIndicator(
+                      onRefresh: _fetchGameRates,
+                      color: Colors.deepOrange,
+                      child:
+                          rates.isEmpty
+                              ? ListView(
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 children: [
                                   SizedBox(height: 40.h),
@@ -425,8 +426,13 @@ class _GameRatesPageState extends State<GameRatesPage> {
                                   ),
                                 ],
                               )
-                            : ListView.builder(
-                                padding: EdgeInsets.fromLTRB(4.w, 3.h, 4.w, 3.h),
+                              : ListView.builder(
+                                padding: EdgeInsets.fromLTRB(
+                                  4.w,
+                                  3.h,
+                                  4.w,
+                                  3.h,
+                                ),
                                 itemCount: rates.length,
                                 itemBuilder: (context, i) {
                                   final item = rates[i];
@@ -439,7 +445,7 @@ class _GameRatesPageState extends State<GameRatesPage> {
                                   );
                                 },
                               ),
-                      ),
+                    ),
           ),
         ],
       ),

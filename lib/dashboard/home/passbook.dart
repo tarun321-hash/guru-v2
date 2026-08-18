@@ -38,8 +38,11 @@ class _PassbookPageState extends State<PassbookPage> {
   late Future<List<PassbookEntry>> _futureEntries;
   DateTime _selectedDate = DateTime.now();
 
-  // 🎨 Accent color cycle for card borders/icons — purely visual variety,
-  // matching the reference design (red, orange, purple, blue, ...).
+  // Dark navy backdrop matching the reference design.
+  static const Color _bgNavy = Color(0xFF0B1739);
+
+  // 🎨 Accent color cycle for card borders/icons/pills — purely visual
+  // variety, matching the reference design (red, orange, purple, blue, ...).
   static const List<Color> _accentColors = [
     Color(0xFFE53935), // red
     Color(0xFFFF9800), // orange
@@ -117,14 +120,14 @@ class _PassbookPageState extends State<PassbookPage> {
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         const SizedBox(height: 88),
-        Icon(icon, size: 46, color: Colors.grey.shade500),
+        Icon(icon, size: 46, color: Colors.white54),
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 28),
           child: Text(
             message,
             style: const TextStyle(
-              color: Colors.black87,
+              color: Colors.white,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
@@ -150,9 +153,10 @@ class _PassbookPageState extends State<PassbookPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF3EC),
+      backgroundColor: _bgNavy,
       appBar: AppBar(
-        backgroundColor: Colors.deepOrange,
+        backgroundColor: _bgNavy,
+        elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
@@ -164,19 +168,19 @@ class _PassbookPageState extends State<PassbookPage> {
               'Passbook',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
               ),
             ),
             Text(
               DateFormat('dd/MM/yyyy').format(_selectedDate),
-              style: const TextStyle(color: Colors.white70, fontSize: 13),
+              style: const TextStyle(color: Colors.white60, fontSize: 14),
             ),
           ],
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.filter_alt, color: Colors.white),
+            icon: const Icon(Icons.filter_alt_outlined, color: Colors.white),
             onPressed: _pickDate,
             tooltip: 'Filter Date',
           ),
@@ -200,7 +204,7 @@ class _PassbookPageState extends State<PassbookPage> {
                   SizedBox(height: 16),
                   Text(
                     'Loading passbook...',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
+                    style: TextStyle(color: Colors.white60, fontSize: 14),
                   ),
                 ],
               ),
@@ -219,11 +223,15 @@ class _PassbookPageState extends State<PassbookPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.receipt_long, color: Colors.grey, size: 60),
+                  const Icon(
+                    Icons.receipt_long,
+                    color: Colors.white38,
+                    size: 60,
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     'No entries for ${DateFormat('dd/MM/yyyy').format(_selectedDate)}',
-                    style: const TextStyle(color: Colors.grey, fontSize: 16),
+                    style: const TextStyle(color: Colors.white60, fontSize: 16),
                   ),
                 ],
               ),
@@ -257,12 +265,12 @@ class _PassbookPageState extends State<PassbookPage> {
                   leadingIcon = Icon(
                     Icons.account_balance_wallet_outlined,
                     color: accent,
-                    size: 32,
+                    size: 30,
                   );
                 } else {
                   leadingIcon = Container(
-                    width: 32,
-                    height: 32,
+                    width: 30,
+                    height: 30,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: accent,
@@ -270,7 +278,7 @@ class _PassbookPageState extends State<PassbookPage> {
                     child: const Icon(
                       Icons.play_arrow_rounded,
                       color: Colors.white,
-                      size: 20,
+                      size: 18,
                     ),
                   );
                 }
@@ -283,7 +291,7 @@ class _PassbookPageState extends State<PassbookPage> {
                     '₹${e.amount.abs().toStringAsFixed(2)}',
                     style: const TextStyle(
                       color: Colors.orange,
-                      fontSize: 17,
+                      fontSize: 19,
                       fontWeight: FontWeight.bold,
                     ),
                   );
@@ -293,7 +301,7 @@ class _PassbookPageState extends State<PassbookPage> {
                     '₹${e.amount.abs().toStringAsFixed(2)}',
                     style: const TextStyle(
                       color: Colors.red,
-                      fontSize: 17,
+                      fontSize: 19,
                       fontWeight: FontWeight.bold,
                     ),
                   );
@@ -303,25 +311,20 @@ class _PassbookPageState extends State<PassbookPage> {
                     '${isCredit ? '+' : '-'}₹${e.amount.abs().toStringAsFixed(2)}',
                     style: TextStyle(
                       color: isCredit ? Colors.green : Colors.red,
-                      fontSize: 17,
+                      fontSize: 19,
                       fontWeight: FontWeight.bold,
                     ),
                   );
                   pillLabel = isCredit ? 'Credit' : 'Debit';
                 }
 
-                // Middle particular text — split into main line + optional
-                // second line (amount shown as body text for deposit rows).
-                // Middle particular text — main line only.
-                // Deposit-related entries (Pending / Rejected / Approved)
-                // never show the amount as a second line in the body —
-                // the amount is shown once, up top in statusText instead.
                 // Middle particular text — main line only.
                 // Deposit-related entries (Pending / Approved / Rejected)
                 // never show the amount as a second line in the body —
                 // the amount is shown once, on the right side instead.
-                final bool isDepositRelated =
-                    e.particular.toLowerCase().contains('deposit');
+                final bool isDepositRelated = e.particular
+                    .toLowerCase()
+                    .contains('deposit');
                 final particularLines = e.particular.split('\n');
 
                 // ✅ For deposit rows, don't trust the raw string split —
@@ -344,37 +347,22 @@ class _PassbookPageState extends State<PassbookPage> {
                             ? particularLines[1]
                             : null);
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 14),
+                  margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border(
-                      left: BorderSide(color: accent, width: 4),
-                      top: BorderSide(color: accent, width: 1),
-                      right: BorderSide(color: accent, width: 1),
-                      bottom: BorderSide(color: accent, width: 1),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: accent.withOpacity(0.12),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: accent, width: 2),
                   ),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 14,
+                    horizontal: 16,
+                    vertical: 16,
                   ),
-                  // ✅ FIX: two stacked rows instead of one wide row.
-                  // The particulars text now always gets the full card
-                  // width (minus icon) to wrap in, on every screen size —
-                  // it's no longer squeezed between the date column and
-                  // the status/pill column.
+                  // Two stacked rows: date/time/amount on top, then
+                  // icon/particulars/pill below — full width to wrap in.
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                     // ── Row 1: clock icon | date + time ..... amount ──
+                      // ── Row 1: clock icon | date + time ..... amount ──
                       // Date+time shrink first (via Flexible+FittedBox) so
                       // the amount always keeps its full readable size and
                       // is never the one squeezed down on narrow screens.
@@ -397,7 +385,7 @@ class _PassbookPageState extends State<PassbookPage> {
                                   Text(
                                     e.date.split('-').reversed.join('/'),
                                     style: const TextStyle(
-                                      fontSize: 15,
+                                      fontSize: 17,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -405,7 +393,7 @@ class _PassbookPageState extends State<PassbookPage> {
                                   Text(
                                     e.time,
                                     style: TextStyle(
-                                      fontSize: 12,
+                                      fontSize: 13,
                                       color: Colors.grey[600],
                                     ),
                                   ),
@@ -417,12 +405,15 @@ class _PassbookPageState extends State<PassbookPage> {
                           statusText,
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
                       // ── Row 2: wallet/play icon | particular text | pill ──
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          SizedBox(width: 22, child: Center(child: leadingIcon)),
+                          SizedBox(
+                            width: 24,
+                            child: Center(child: leadingIcon),
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
@@ -432,8 +423,8 @@ class _PassbookPageState extends State<PassbookPage> {
                                   mainLine,
                                   softWrap: true,
                                   style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
                                     color: Colors.black87,
                                   ),
                                 ),
@@ -455,18 +446,18 @@ class _PassbookPageState extends State<PassbookPage> {
                           const SizedBox(width: 10),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 5,
+                              horizontal: 20,
+                              vertical: 8,
                             ),
                             decoration: BoxDecoration(
                               color: accent,
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(30),
                             ),
                             child: Text(
                               pillLabel,
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 12,
+                                fontSize: 13,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),

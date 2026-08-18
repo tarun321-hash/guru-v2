@@ -21,6 +21,11 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
   static const _detailsEndpoint = 'get_payment_details_api.php';
   static const _blockCheckEndpoint = 'check_block_status.php'; // 🔗 NEW
 
+  // 🎨 Theme colors (matches the maroon "Add Fund" design)
+  static const Color _maroonDark = Color(0xFF4A0404);
+  static const Color _maroonLight = Color(0xFF9E0A0A);
+  static const Color _screenBg = Color(0xFFFBF4EE);
+
   // State
   int selectedAmount = 0;
   double currentBalance = 0.0;
@@ -31,14 +36,24 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
 
   String _depositVideoUrl = '';
 
-  // ✅ Quick-amount card colors (matches screenshot order: 500,1000,2000,5000,10000,20000)
+  // ✅ Quick-amount cards: 4 in row 1, 3 in row 2 (matches screenshot order)
+  static const List<int> _quickAmounts = [
+    200,
+    500,
+    1000,
+    2000,
+    5000,
+    10000,
+    20000,
+  ];
   static const List<Color> _quickAmountColors = [
-    Color(0xFFE53935), // red
-    Color(0xFF1E88E5), // blue
-    Color(0xFFFB8C00), // orange
-    Color(0xFF7C4DFF), // purple
-    Color(0xFF00BCD4), // cyan
-    Color(0xFF2E7D32), // green
+    Color(0xFFE53935), // red     - 200
+    Color(0xFF1E56E8), // blue    - 500
+    Color(0xFFFF6F00), // orange  - 1000
+    Color(0xFF6D4C41), // brown   - 2000
+    Color(0xFF7C4DFF), // purple  - 5000
+    Color(0xFF00BCD4), // cyan    - 10000
+    Color(0xFF43A047), // green   - 20000
   ];
 
   @override
@@ -65,13 +80,15 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => PaymentScreen(
-          mobile: widget.mobile,
-          amount: amt,
-          upiId: upiId,
-          businessName: (_paySettings['business_name'] ?? 'Guruji Online').toString(),
-          resumeRequestId: pendingId,
-        ),
+        builder:
+            (context) => PaymentScreen(
+              mobile: widget.mobile,
+              amount: amt,
+              upiId: upiId,
+              businessName:
+                  (_paySettings['business_name'] ?? 'Guruji Online').toString(),
+              resumeRequestId: pendingId,
+            ),
       ),
     );
   }
@@ -149,12 +166,13 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => PaymentScreen(
-          mobile: widget.mobile,
-          amount: amt,
-          upiId: upiId,
-          businessName: businessName,
-        ),
+        builder:
+            (context) => PaymentScreen(
+              mobile: widget.mobile,
+              amount: amt,
+              upiId: upiId,
+              businessName: businessName,
+            ),
       ),
     );
   }
@@ -162,14 +180,17 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
   // 🔗 NEW: asks backend if this mobile's deposits are blocked; shows modal if so
   Future<bool> _checkDepositBlocked() async {
     try {
-      final res = await ApiClient.post(_blockCheckEndpoint, {'mobile': widget.mobile});
+      final res = await ApiClient.post(_blockCheckEndpoint, {
+        'mobile': widget.mobile,
+      });
       if (res['success'] == true &&
           res['data'] != null &&
           res['data']['blocked'] == true) {
         final number = (res['data']['whatsapp_number'] ?? '').toString();
-        final message = (res['data']['whatsapp_message'] ??
-                'Hello Sir, Submit button multiple times use kar diya hai. help me Sir. Payment guide please.')
-            .toString();
+        final message =
+            (res['data']['whatsapp_message'] ??
+                    'Hello Sir, Submit button multiple times use kar diya hai. help me Sir. Payment guide please.')
+                .toString();
         if (mounted) _showBlockedModal(number, message);
         return true;
       }
@@ -186,7 +207,8 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
       return;
     }
     final uri = Uri.parse(
-        'https://wa.me/$cleanNumber?text=${Uri.encodeComponent(message)}');
+      'https://wa.me/$cleanNumber?text=${Uri.encodeComponent(message)}',
+    );
     try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (e) {
@@ -212,13 +234,16 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // ---- Blue gradient header ----
+                    // ---- Maroon gradient header ----
                     Container(
                       width: double.infinity,
-                      padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 3.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 5.w,
+                        vertical: 3.h,
+                      ),
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [Color(0xFF1B2C93), Color(0xFF2C58E0)],
+                          colors: [_maroonDark, _maroonLight],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -233,12 +258,18 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                               color: Colors.white,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.credit_card,
-                                color: Colors.deepOrange, size: 32),
+                            child: const Icon(
+                              Icons.credit_card,
+                              color: _maroonLight,
+                              size: 32,
+                            ),
                           ),
                           SizedBox(height: 1.4.h),
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 3.5.w, vertical: 0.6.h),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 3.5.w,
+                              vertical: 0.6.h,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white.withOpacity(0.18),
                               borderRadius: BorderRadius.circular(20),
@@ -295,7 +326,11 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                           ),
                           SizedBox(height: 2.h),
                           GestureDetector(
-                            onTap: () => _openWhatsApp(whatsappNumber, whatsappMessage),
+                            onTap:
+                                () => _openWhatsApp(
+                                  whatsappNumber,
+                                  whatsappMessage,
+                                ),
                             child: Container(
                               width: double.infinity,
                               padding: EdgeInsets.symmetric(vertical: 1.6.h),
@@ -313,7 +348,11 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.chat, color: Colors.white, size: 20),
+                                  const Icon(
+                                    Icons.chat,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
                                   SizedBox(width: 2.5.w),
                                   Text(
                                     'Contact Admin on WhatsApp',
@@ -330,7 +369,10 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                           SizedBox(height: 1.h),
                           Text(
                             'Admin Support • $whatsappNumber',
-                            style: TextStyle(fontSize: 12.sp, color: Colors.grey[600]),
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: Colors.grey[600],
+                            ),
                           ),
                           SizedBox(height: 1.6.h),
                           SizedBox(
@@ -384,22 +426,36 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
             height: 26,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: Color(0xFF1E4FD6),
+              color: _maroonLight,
               shape: BoxShape.circle,
             ),
-            child: Text('$number',
-                style: TextStyle(color: Colors.white, fontSize: 13.sp, fontWeight: FontWeight.bold)),
+            child: Text(
+              '$number',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 13.sp,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
           SizedBox(width: 3.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: TextStyle(fontSize: 14.5.sp, fontWeight: FontWeight.bold, color: Colors.black87)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14.5.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
                 SizedBox(height: 0.4.h),
-                Text(desc,
-                    style: TextStyle(fontSize: 12.5.sp, color: Colors.grey[600])),
+                Text(
+                  desc,
+                  style: TextStyle(fontSize: 12.5.sp, color: Colors.grey[600]),
+                ),
               ],
             ),
           ),
@@ -408,7 +464,83 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
     );
   }
 
-  // ✅ Video banner (red gradient, icon, subtitle, chevron)
+  // ---------------------------------------------------------------------
+  // Custom app bar — maroon gradient, back arrow, title, wallet pill
+  // ---------------------------------------------------------------------
+  PreferredSizeWidget _buildAppBar() {
+    return PreferredSize(
+      preferredSize: const Size.fromHeight(kToolbarHeight + 8),
+      child: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [_maroonDark, _maroonLight],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+                SizedBox(width: 1.w),
+                Expanded(
+                  child: Text(
+                    'Add Fund',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.15),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.account_balance_wallet_rounded,
+                        color: _maroonLight,
+                        size: 16.sp,
+                      ),
+                      SizedBox(width: 1.5.w),
+                      Text(
+                        '₹ ${currentBalance.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          color: const Color(0xFF14142B),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ✅ "How to Deposit" — white card with a maroon circular video icon
   Widget _buildDepositVideoBanner() {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -432,62 +564,47 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
           }
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF8E0000), Color(0xFFD32F2F)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.red.withOpacity(0.3),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
+                color: Colors.black.withOpacity(0.06),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
               ),
             ],
           ),
           child: Row(
             children: [
               Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Colors.orange, Colors.deepOrange],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                width: 52,
+                height: 52,
+                decoration: const BoxDecoration(
+                  color: _maroonLight,
                   shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.white.withOpacity(0.4),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
                 ),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     const Icon(
-                      Icons.ondemand_video_rounded,
+                      Icons.desktop_windows_rounded,
                       color: Colors.white,
                       size: 24,
                     ),
                     Positioned(
-                      bottom: 2,
-                      right: 2,
+                      bottom: 4,
+                      right: 6,
                       child: Container(
                         decoration: const BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
                         ),
                         padding: const EdgeInsets.all(2),
-                        child: const Icon(
+                        child: Icon(
                           Icons.play_arrow,
-                          color: Colors.deepOrange,
+                          color: _maroonLight,
                           size: 12,
                         ),
                       ),
@@ -501,9 +618,9 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'How to Deposit Video',
+                      'How to Deposit',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: _maroonLight,
                         fontSize: 17.sp,
                         fontWeight: FontWeight.bold,
                       ),
@@ -512,7 +629,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                     Text(
                       'Watch step-by-step guide',
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.85),
+                        color: Colors.grey[600],
                         fontSize: 12.5.sp,
                         fontWeight: FontWeight.w500,
                       ),
@@ -520,7 +637,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: Colors.white, size: 26),
+              Icon(Icons.chevron_right, color: _maroonLight, size: 26),
             ],
           ),
         ),
@@ -528,69 +645,75 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
     );
   }
 
-  // ✅ Wallet balance card - compact version, fits all screen sizes
+  // ✅ Total wallet balance — maroon gradient, gold wallet icon, shield check
   Widget _buildWalletBalanceCard() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF1565C0), Color(0xFF1E88E5)],
+          colors: [_maroonDark, _maroonLight],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+            color: _maroonLight.withOpacity(0.35),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Colors.amber, Color(0xFFEF6C00)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(16),
             ),
+            // 🔁 Swap for Image.asset('assets/icons/wallet.png') once
+            // you provide the exact wallet artwork from the screenshot.
             child: const Icon(
-              Icons.account_balance_wallet,
-              color: Color(0xFF1565C0),
-              size: 22,
+              Icons.account_balance_wallet_rounded,
+              color: Colors.white,
+              size: 28,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Container(
-            height: 32,
+            height: 40,
             width: 1.2,
-            color: Colors.white.withOpacity(0.4),
+            color: Colors.white.withOpacity(0.35),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Wallet Balance',
+                  'Total Wallet Balance',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 14.5.sp,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '₹${currentBalance.toStringAsFixed(2)}',
+                    '₹ ${currentBalance.toStringAsFixed(2)}',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 20.sp,
+                      fontSize: 24.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -598,21 +721,13 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border:
-                  Border.all(color: Colors.white.withOpacity(0.8), width: 1.4),
-            ),
-            child: const Icon(Icons.check, color: Colors.white, size: 15),
-          ),
+          Icon(Icons.gpp_good_rounded, color: Colors.amber[600], size: 30),
         ],
       ),
     );
   }
 
-  // ✅ Amount input (pink rupee icon + red edit icon)
+  // ✅ Amount input — capsule shape, maroon rupee icon + edit icon
   Widget _buildAmountInput() {
     return TextFormField(
       controller: _amountController,
@@ -634,36 +749,32 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
           child: Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(
-              color: Colors.red.withOpacity(0.1),
+            decoration: const BoxDecoration(
+              color: _maroonLight,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.currency_rupee,
-              color: Colors.red,
+              color: Colors.white,
               size: 20,
             ),
           ),
         ),
         suffixIcon: Padding(
           padding: const EdgeInsets.all(12),
-          child: Icon(
-            Icons.edit_note_rounded,
-            color: Colors.red[600],
-            size: 26,
-          ),
+          child: Icon(Icons.edit_note_rounded, color: _maroonLight, size: 26),
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(100),
           borderSide: BorderSide(color: Colors.grey[300]!, width: 1.2),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(100),
           borderSide: BorderSide(color: Colors.grey[300]!, width: 1.2),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Colors.deepOrange, width: 1.8),
+          borderRadius: BorderRadius.circular(100),
+          borderSide: const BorderSide(color: _maroonLight, width: 1.8),
         ),
         filled: true,
         fillColor: Colors.white,
@@ -672,41 +783,39 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
     );
   }
 
-  // ✅ Quick amount cards – 3 + 2 + 1 full-width layout, coloured left borders
+  // ✅ Quick amount cards — 4 in row 1, 3 in row 2, coloured left borders
   Widget _buildQuickAmountGrid() {
-    const amounts = [500, 1000, 2000, 5000, 10000, 20000];
-
     return Column(
       children: [
         Row(
           children: [
-            Expanded(
-                child:
-                    _buildAmountCard(amounts[0], _quickAmountColors[0])),
-            const SizedBox(width: 12),
-            Expanded(
-                child:
-                    _buildAmountCard(amounts[1], _quickAmountColors[1])),
-            const SizedBox(width: 12),
-            Expanded(
-                child:
-                    _buildAmountCard(amounts[2], _quickAmountColors[2])),
+            for (int i = 0; i < 4; i++) ...[
+              if (i > 0) const SizedBox(width: 10),
+              Expanded(
+                child: _buildAmountCard(
+                  _quickAmounts[i],
+                  _quickAmountColors[i],
+                ),
+              ),
+            ],
           ],
         ),
         const SizedBox(height: 12),
         Row(
           children: [
-            Expanded(
-                child:
-                    _buildAmountCard(amounts[3], _quickAmountColors[3])),
-            const SizedBox(width: 12),
-            Expanded(
-                child:
-                    _buildAmountCard(amounts[4], _quickAmountColors[4])),
+            for (int i = 4; i < 7; i++) ...[
+              if (i > 4) const SizedBox(width: 10),
+              Expanded(
+                child: _buildAmountCard(
+                  _quickAmounts[i],
+                  _quickAmountColors[i],
+                ),
+              ),
+            ],
+            const SizedBox(width: 10),
+            const Expanded(child: SizedBox.shrink()),
           ],
         ),
-        const SizedBox(height: 12),
-        _buildAmountCard(amounts[5], _quickAmountColors[5]),
       ],
     );
   }
@@ -721,11 +830,14 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
         });
       },
       child: Container(
-        height: 60,
+        height: 56,
         decoration: BoxDecoration(
           color: sel ? color.withOpacity(0.15) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.shade300, width: 1),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: sel ? color : Colors.grey.shade300,
+            width: sel ? 1.4 : 1,
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.05),
@@ -737,25 +849,27 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
         child: Row(
           children: [
             Container(
-              width: 6,
+              width: 5,
               height: double.infinity,
               decoration: BoxDecoration(
                 color: color,
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  bottomLeft: Radius.circular(12),
+                  topLeft: Radius.circular(10),
+                  bottomLeft: Radius.circular(10),
                 ),
               ),
             ),
-            const SizedBox(width: 12),
             Expanded(
               child: Center(
-                child: Text(
-                  '₹$amt',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '₹$amt',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
                   ),
                 ),
               ),
@@ -766,7 +880,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
     );
   }
 
-  // ✅ Continue to Payment button (green gradient, QR icon, divider)
+  // ✅ Pay Now button — maroon gradient, QR icon, divider
   Widget _buildContinueButton() {
     return GestureDetector(
       onTap: _continueToPayment,
@@ -775,14 +889,14 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
+            colors: [_maroonDark, _maroonLight],
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
           ),
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: Colors.green.withOpacity(0.35),
+              color: _maroonLight.withOpacity(0.35),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -794,10 +908,13 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
             const Icon(Icons.qr_code, color: Colors.white, size: 26),
             const SizedBox(width: 12),
             Container(
-                height: 22, width: 1.2, color: Colors.white.withOpacity(0.5)),
+              height: 22,
+              width: 1.2,
+              color: Colors.white.withOpacity(0.5),
+            ),
             const SizedBox(width: 12),
             Text(
-              'Continue to Payment',
+              'Pay Now',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 17.sp,
@@ -815,13 +932,8 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
     if (_loadError != null) {
       final error = _loadError!;
       return Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          title: const Text('Add Wallet'),
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
-          elevation: 0,
-        ),
+        backgroundColor: _screenBg,
+        appBar: _buildAppBar(),
         body: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
@@ -870,7 +982,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                 icon: const Icon(Icons.refresh),
                 label: const Text('Try again'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.deepOrange,
+                  backgroundColor: _maroonLight,
                   foregroundColor: Colors.white,
                 ),
               ),
@@ -881,33 +993,29 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: const Text('Add Wallet'),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
-      ),
-      body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: Colors.deepOrange),
-            )
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (_depositVideoUrl.isNotEmpty) _buildDepositVideoBanner(),
-                  _buildWalletBalanceCard(),
-                  const SizedBox(height: 20),
-                  _buildAmountInput(),
-                  const SizedBox(height: 15),
-                  _buildQuickAmountGrid(),
-                  const SizedBox(height: 25),
-                  _buildContinueButton(),
-                ],
+      backgroundColor: _screenBg,
+      appBar: _buildAppBar(),
+      body:
+          _isLoading
+              ? const Center(
+                child: CircularProgressIndicator(color: _maroonLight),
+              )
+              : SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_depositVideoUrl.isNotEmpty) _buildDepositVideoBanner(),
+                    _buildWalletBalanceCard(),
+                    const SizedBox(height: 20),
+                    _buildAmountInput(),
+                    const SizedBox(height: 15),
+                    _buildQuickAmountGrid(),
+                    const SizedBox(height: 25),
+                    _buildContinueButton(),
+                  ],
+                ),
               ),
-            ),
     );
   }
 }
