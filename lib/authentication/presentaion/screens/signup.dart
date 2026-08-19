@@ -10,6 +10,27 @@ import 'package:guru/dashboard/home/home.dart';
 import 'package:guru/authentication/presentaion/screens/login.dart';
 import 'package:sizer/sizer.dart';
 
+// ═══════════════════════════════════════════════════════════════════════
+// Arrow-flag clipper for the bright red tab on the left of the ribbon
+// ═══════════════════════════════════════════════════════════════════════
+class _ArrowFlagClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final double point = size.height * 0.42;
+    final path = Path();
+    path.moveTo(0, 0);
+    path.lineTo(size.width - point, 0);
+    path.lineTo(size.width, size.height / 2);
+    path.lineTo(size.width - point, size.height);
+    path.lineTo(0, size.height);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
   @override
@@ -26,6 +47,10 @@ class _SignUpPageState extends State<SignUpPage> {
   bool _otpSent = false;
   int _resendSeconds = 0;
   Timer? _resendTimer;
+
+  static const Color _brandRed = Color(0xFFE80800);
+  static const Color _brandDark = Color(0xFF5B0502);
+  static const Color _brandGold = Color(0xFFF5B301);
 
   @override
   void dispose() {
@@ -150,203 +175,327 @@ class _SignUpPageState extends State<SignUpPage> {
     }
   }
 
+  // ── Pill field with a circular icon badge + thin divider, matching
+  // the reference design ──
+  Widget _pillField({
+    required TextEditingController controller,
+    required bool enabled,
+    required IconData icon,
+    required String hint,
+    TextInputType? keyboardType,
+    int? maxLength,
+    List<TextInputFormatter>? inputFormatters,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: _brandRed.withOpacity(0.22)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: TextFormField(
+        controller: controller,
+        enabled: enabled,
+        keyboardType: keyboardType,
+        maxLength: maxLength,
+        inputFormatters: inputFormatters,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF3A3A3A),
+        ),
+        decoration: InputDecoration(
+          counterText: '',
+          hintText: hint,
+          hintStyle: TextStyle(
+            color: Colors.grey.shade500,
+            fontWeight: FontWeight.w500,
+          ),
+          filled: false,
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          prefixIcon: Padding(
+            padding: const EdgeInsets.only(left: 6, right: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: const BoxDecoration(
+                    color: _brandRed,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 18),
+                ),
+                const SizedBox(width: 12),
+                Container(width: 1.2, height: 24, color: Colors.grey.shade300),
+              ],
+            ),
+          ),
+          prefixIconConstraints: const BoxConstraints(
+            minWidth: 0,
+            minHeight: 0,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
         backgroundColor: const Color(0xFFF5F5F5),
         body: SingleChildScrollView(
-  padding: const EdgeInsets.only(bottom: 24),
-  child: Form(
-    key: _formKey,
-    child: Column(
-      children: [
-        Container(
-          width: double.infinity,
-          color: Colors.black,
-          child: Column(
-            children: [
-              Image.asset(
-  'assets/guruji-logo.png',
-  width: 200,
-  height: 200,
-  fit: BoxFit.contain,
-),
-                SizedBox(height: 4.h),
-                ],
-          ),
-        ),
+          padding: const EdgeInsets.only(bottom: 24),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // ═══════════════════════════════════════════════
+                // BLACK HERO with logo
+                // ═══════════════════════════════════════════════
                 Container(
-                  height: 8.h,
                   width: double.infinity,
-                  color: const Color(0xFF5B0502),
-                  child: Row(
+                  color: Colors.black,
+                  child: Column(
                     children: [
-                      Container(width: 10.w, color: const Color(0xFFE80800)),
-                      SizedBox(width: 4.w),
-                      Text(
-                        'CREATE A NEW ACCOUNT',
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                      SizedBox(height: 3.h),
+                      Image.asset(
+                        'assets/logo_guruji.png',
+                        width: 200,
+                        height: 200,
+                        fit: BoxFit.contain,
+                      ),
+                      SizedBox(height: 4.h),
+                    ],
+                  ),
+                ),
+
+                // ═══════════════════════════════════════════════
+                // RIBBON BANNER
+                // ═══════════════════════════════════════════════
+                Container(
+                  height: 9.h,
+                  color: Colors.black,
+                  child: Stack(
+                    children: [
+                      // Dark maroon banner strip, full width, gold rules
+                      // top and bottom.
+                      Positioned.fill(
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            color: _brandDark,
+                            border: Border(
+                              top: BorderSide(color: _brandGold, width: 1.4),
+                              bottom: BorderSide(color: _brandGold, width: 1.4),
+                            ),
+                          ),
+                          alignment: Alignment.centerLeft,
+                          padding: const EdgeInsets.only(left: 118),
+                          child: Text(
+                            'CREATE A NEW ACCOUNT',
+                            style: TextStyle(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ),
+                      ),
+                      // Bright red arrow-flag tab on the left
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: 100,
+                        child: ClipPath(
+                          clipper: _ArrowFlagClipper(),
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
+                                colors: [Color(0xFFFF3B1F), _brandRed],
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
+
                 SizedBox(height: 3.h),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Column(
                     children: [
-
-                // Username
-                TextFormField(
-                  controller: _usernameController,
-                  enabled: !_otpSent,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(
-                      Icons.person,
-                      color: Color(0xFFE80800),
-                    ),
-                    hintText: 'Username',
-                    filled: true,
-                    fillColor: Colors.grey[200],
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30.sp),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 2.h),
-
-                // Mobile
-                TextFormField(
-                  controller: _mobileController,
-                  enabled: !_otpSent,
-                  keyboardType: TextInputType.phone,
-                  maxLength: 10,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: InputDecoration(
-                    counterText: '',
-                    prefixIcon: const Icon(
-                      Icons.phone,
-                      color: Color(0xFFE80800),
-                    ),
-                    hintText: 'Mobile Number',
-                    filled: true,
-                    fillColor: Colors.grey[200],
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30.sp),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 2.h),
-
-                // OTP field — shown only after OTP sent
-                if (_otpSent) ...[
-                  TextFormField(
-                    controller: _otpController,
-                    keyboardType: TextInputType.number,
-                    maxLength: 4,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      counterText: '',
-                      prefixIcon: const Icon(
-                        Icons.sms,
-                        color: Color(0xFFE80800),
+                      // Username
+                      _pillField(
+                        controller: _usernameController,
+                        enabled: !_otpSent,
+                        icon: Icons.person,
+                        hint: 'Username',
                       ),
-                      hintText: 'Enter 4-digit OTP',
-                      filled: true,
-                      fillColor: Colors.grey[200],
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30.sp),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 1.h),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: _resendSeconds == 0 ? _sendOtp : null,
-                      child: Text(
-                        _resendSeconds == 0
-                            ? 'Resend OTP'
-                            : 'Resend OTP in ${_resendSeconds}s',
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 2.h),
-                ],
+                      SizedBox(height: 2.h),
 
-                // Action button
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed:
-                        _isLoading
-                            ? null
-                            : (_otpSent ? _verifyAndRegister : _sendOtp),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFE80800),
-                      padding: EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(50),
+                      // Mobile
+                      _pillField(
+                        controller: _mobileController,
+                        enabled: !_otpSent,
+                        icon: Icons.phone,
+                        hint: 'Mobile Number',
+                        keyboardType: TextInputType.phone,
+                        maxLength: 10,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                       ),
-                    ),
-                    child:
-                        _isLoading
-                            ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                            : Text(
-                              _otpSent ? 'VERIFY & SIGN UP' : 'SEND OTP',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
+                      SizedBox(height: 2.h),
+
+                      // OTP field — shown only after OTP sent
+                      if (_otpSent) ...[
+                        _pillField(
+                          controller: _otpController,
+                          enabled: true,
+                          icon: Icons.sms,
+                          hint: 'Enter 4-digit OTP',
+                          keyboardType: TextInputType.number,
+                          maxLength: 4,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                        ),
+                        SizedBox(height: 1.h),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: _resendSeconds == 0 ? _sendOtp : null,
+                            style: TextButton.styleFrom(
+                              foregroundColor: _brandRed,
                             ),
-                  ),
-                ),
-                SizedBox(height: 3.h),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Already have an account? ',
-                      style: TextStyle(fontSize: 19.sp),
-                    ),
-                    GestureDetector(
-                      onTap:
-                          () => Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const LoginPage(),
+                            child: Text(
+                              _resendSeconds == 0
+                                  ? 'Resend OTP'
+                                  : 'Resend OTP in ${_resendSeconds}s',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                      child: Text(
-                        'LOGIN',
-                        style: TextStyle(
-                          fontSize: 19.sp,
-                          color: const Color(0xFFE80800),
-                          fontWeight: FontWeight.bold,
+                        ),
+                        SizedBox(height: 2.h),
+                      ],
+
+                      // Action button
+                      SizedBox(
+                        width: double.infinity,
+                        height: 58,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFFFF3B1F), _brandDark],
+                            ),
+                            borderRadius: BorderRadius.circular(50),
+                            border: Border.all(
+                              color: _brandGold.withOpacity(0.8),
+                              width: 1.2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _brandRed.withOpacity(0.35),
+                                blurRadius: 12,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          child: ElevatedButton(
+                            onPressed:
+                                _isLoading
+                                    ? null
+                                    : (_otpSent
+                                        ? _verifyAndRegister
+                                        : _sendOtp),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              padding: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(50),
+                              ),
+                            ),
+                            child:
+                                _isLoading
+                                    ? const SizedBox(
+                                      width: 24,
+                                      height: 24,
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                    : Text(
+                                      _otpSent
+                                          ? 'VERIFY & SIGN UP'
+                                          : 'SEND OTP',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        letterSpacing: 0.4,
+                                      ),
+                                    ),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 2.h),
-                  ],
+                      SizedBox(height: 3.h),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Already have an account? ',
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              color: const Color(0xFF3A3A3A),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap:
+                                () => Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const LoginPage(),
+                                  ),
+                                ),
+                            child: Text(
+                              'LOGIN',
+                              style: TextStyle(
+                                fontSize: 15.sp,
+                                color: _brandRed,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 2.h),
+                    ],
                   ),
                 ),
               ],

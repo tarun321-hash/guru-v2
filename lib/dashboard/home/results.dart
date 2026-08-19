@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:guru/services/api_client_service.dart';
 import 'package:intl/intl.dart';
+import 'package:sizer/sizer.dart';
 
 List<ResultEntry> _parseItems(String raw) {
   final decoded = jsonDecode(raw);
@@ -194,6 +195,21 @@ class _ResultsPageState extends State<ResultsPage> {
   List<ResultEntry> _lastGoodResults = const <ResultEntry>[];
 
   bool _fetching = false;
+
+  // ✅ UI ONLY: accent color cycled per card index — drives the left border
+  // and the badge-chip gradient, matching the reference design where each
+  // card gets a different accent regardless of game type.
+  static const List<Color> _cardAccentColors = [
+    Color(0xFFFF5722), // orange
+    Color(0xFFE91E63), // pink/red
+    Color(0xFF7B1FA2), // purple
+    Color(0xFF2E7D32), // green
+    Color(0xFF00ACC1), // teal
+    Color(0xFF2962FF), // blue
+  ];
+
+  Color _cardAccent(int index) =>
+      _cardAccentColors[index % _cardAccentColors.length];
 
   String _baseFamilyBidId(String bidId) {
     final parts = bidId.split('_');
@@ -518,6 +534,59 @@ class _ResultsPageState extends State<ResultsPage> {
             tooltip: 'Filter Date',
           ),
         ],
+        // ✅ UI ONLY: decorative dot-and-line divider under the title,
+        // matching the reference design.
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(18),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 5,
+                  height: 5,
+                  margin: const EdgeInsets.only(right: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.deepOrange.shade100,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                Container(
+                  width: 46,
+                  height: 2,
+                  color: Colors.deepOrange.shade100,
+                ),
+                Container(
+                  width: 10,
+                  height: 10,
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.deepOrange,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.deepOrange.withOpacity(0.4),
+                        blurRadius: 4,
+                      ),
+                    ],
+                  ),
+                ),
+                Container(width: 46, height: 2, color: Colors.deepOrange),
+                Container(
+                  width: 5,
+                  height: 5,
+                  margin: const EdgeInsets.only(left: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.deepOrange.shade100,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
       body: RefreshIndicator(
         color: Colors.deepOrange,
@@ -664,7 +733,9 @@ class _ResultsPageState extends State<ResultsPage> {
                 ? '₹${r.amount.toStringAsFixed(0)}'
                 : '₹${r.amount.toStringAsFixed(2)}';
 
-        final Color accentColor = _badgeColor(r.badge);
+        // ✅ UI ONLY: accent now cycles per card index (matches reference),
+        // instead of being fixed to the game-type badge.
+        final Color accentColor = _cardAccent(resultIndex);
         final Color statusBg =
             isWin
                 ? Colors.green.shade50
@@ -859,7 +930,7 @@ class _ResultsPageState extends State<ResultsPage> {
                         ),
                       ),
                       const Spacer(),
-                      Flexible(
+                      Expanded(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -888,7 +959,7 @@ class _ResultsPageState extends State<ResultsPage> {
                                   style: TextStyle(
                                     color: statusFg,
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 12,
+                                    fontSize: 12.sp,
                                   ),
                                 ),
                               ),

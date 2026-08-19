@@ -46,6 +46,20 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
 
   String get _cacheKey => 'game_options_${widget.gameId}';
 
+  // ✅ UI ONLY: color palette cycled per card (order matches the reference design)
+  static const List<Color> _cardColors = [
+    Color(0xFFFF5722), // orange - Single Digit
+    Color(0xFF009688), // teal - Jodi Digit
+    Color(0xFF7B1FA2), // purple - Jodi Family
+    Color(0xFFFF9800), // amber - Panel Family
+    Color(0xFF1E88E5), // blue - SP DP TP
+    Color(0xFF43A047), // green - Single Panna
+    Color(0xFFE91E63), // pink - Double Panna
+    Color(0xFF03A9F4), // light blue - Half Sangam / others
+  ];
+
+  Color _colorForIndex(int i) => _cardColors[i % _cardColors.length];
+
   @override
   void initState() {
     super.initState();
@@ -159,121 +173,206 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
 
   @override
   Widget build(BuildContext context) {
-    final appBar = AppBar(
-      title: Text(
-        _gameName.isNotEmpty ? _gameName : 'Select Game',
-        style: TextStyle(
-          color: const Color(0xFF5B0502),
-          fontSize: 20.sp,
-          fontWeight: FontWeight.bold,
+    return Scaffold(
+      backgroundColor: const Color(0xFFF3F5F9),
+      body: SafeArea(
+        child: Column(
+          children: [_buildHeader(), Expanded(child: _buildBody())],
         ),
       ),
-      backgroundColor: Colors.white,
-      leading: const BackButton(color: Color(0xFF5B0502)),
-      elevation: 0,
     );
+  }
 
-    if (_noInternet) {
-      return Scaffold(
-        appBar: appBar,
-        backgroundColor: Colors.white,
-        body: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            const SizedBox(height: 88),
-            Icon(Icons.wifi_off_rounded, size: 46, color: Colors.grey.shade500),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 28),
-              child: Text(
-                'Unable to connect. Please check your internet connection and try again.',
-                style: const TextStyle(
-                  color: Colors.black87,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+  // ✅ UI ONLY: custom header replacing the plain AppBar, styled like the reference design
+  Widget _buildHeader() {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(4.w, 1.5.h, 4.w, 1.5.h),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: () => Navigator.of(context).maybePop(),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.06),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: const Icon(Icons.arrow_back, color: Color(0xFF5B0502)),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              children: [
+                Text(
+                  _gameName.isNotEmpty
+                      ? _gameName.toUpperCase()
+                      : 'SELECT GAME',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: const Color(0xFF5B0502),
+                    fontSize: 22.sp,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                  ),
                 ),
-                textAlign: TextAlign.center,
+                SizedBox(height: 0.8.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 1,
+                      color: Colors.grey.shade400,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Icon(
+                        Icons.diamond,
+                        size: 8,
+                        color: Colors.grey.shade500,
+                      ),
+                    ),
+                    Container(
+                      width: 30,
+                      height: 1,
+                      color: Colors.grey.shade400,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 44), // balances the back button
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_noInternet) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          const SizedBox(height: 88),
+          Icon(Icons.wifi_off_rounded, size: 46, color: Colors.grey.shade500),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Text(
+              'Unable to connect. Please check your internet connection and try again.',
+              style: const TextStyle(
+                color: Colors.black87,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Center(
+            child: ElevatedButton.icon(
+              onPressed: () {
+                setState(() {
+                  _noInternet = false;
+                  _loading = true;
+                });
+                _fetchOptions();
+              },
+              icon: const Icon(Icons.refresh),
+              label: const Text('Try again'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.deepOrange,
+                foregroundColor: Colors.white,
               ),
             ),
-            const SizedBox(height: 18),
-            Center(
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  setState(() {
-                    _noInternet = false;
-                    _loading = true;
-                  });
-                  _fetchOptions();
-                },
-                icon: const Icon(Icons.refresh),
-                label: const Text('Try again'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.deepOrange,
-                  foregroundColor: Colors.white,
-                ),
+          ),
+        ],
+      );
+    }
+
+    if (_error != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              _error!,
+              style: const TextStyle(color: Colors.deepOrange, fontSize: 16),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _fetchOptions,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.deepOrange,
               ),
+              child: const Text('Retry', style: TextStyle(color: Colors.white)),
             ),
           ],
         ),
       );
     }
 
-    return Scaffold(
-      appBar: appBar,
-      backgroundColor: Colors.grey[200],
-      body:
-          _error != null
-              ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      _error!,
-                      style: const TextStyle(
-                        color: Colors.deepOrange,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: _fetchOptions,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.deepOrange,
-                      ),
-                      child: const Text(
-                        'Retry',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    ),
-                  ],
-                ),
-              )
-              : _options.isEmpty
-              ? const Center(
-                child: CircularProgressIndicator(
-                  color: Colors.deepOrange,
-                  strokeWidth: 3,
-                ),
-              )
-              : SingleChildScrollView(
-                padding: EdgeInsets.symmetric(vertical: 2.h),
-                child: Column(
-                  children: [
-                    for (int i = 0; i < _options.length; i += 2)
-                      Padding(
-                        padding: EdgeInsets.only(bottom: 2.h),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            _buildOption(_options[i]),
-                            if (i + 1 < _options.length)
-                              _buildOption(_options[i + 1]),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+    if (_options.isEmpty) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: Colors.deepOrange,
+          strokeWidth: 3,
+        ),
+      );
+    }
+
+    // ✅ UI ONLY: 2-column grid, sized so at least 8 cards (4 rows) fit on screen
+    const int crossAxisCount = 2;
+    const int minVisibleRows = 4; // guarantees >= 8 cards visible at once
+    final double hPad = 8.w + 3.w; // matches GridView horizontal padding below
+    final double crossSpacing = 4.5.w;
+    final double mainSpacing = 2.h;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final int totalRows = (_options.length / crossAxisCount).ceil();
+        final int rowsToFit =
+            totalRows < minVisibleRows ? totalRows : minVisibleRows;
+
+        final double availableWidth = constraints.maxWidth - hPad;
+        final double cellWidth =
+            (availableWidth - crossSpacing * (crossAxisCount - 1)) /
+            crossAxisCount;
+
+        final double availableHeight = constraints.maxHeight;
+        final double cellHeight =
+            (availableHeight - mainSpacing * (rowsToFit - 1)) / rowsToFit;
+
+        final double aspectRatio = (cellWidth / cellHeight).clamp(0.55, 1.1);
+        // Shrinks icon/font/spacing together when cards get compact.
+        final double scale = (cellHeight / 165).clamp(0.62, 1.0);
+
+        return GridView.builder(
+          padding: EdgeInsets.fromLTRB(4.w, 0.h, 3.w, 2.h),
+          physics:
+              totalRows <= minVisibleRows
+                  ? const NeverScrollableScrollPhysics()
+                  : const AlwaysScrollableScrollPhysics(),
+          itemCount: _options.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            crossAxisSpacing: crossSpacing,
+            mainAxisSpacing: mainSpacing,
+            childAspectRatio: aspectRatio,
+          ),
+          itemBuilder: (context, index) {
+            return _buildOption(_options[index], index, scale);
+          },
+        );
+      },
     );
   }
 
@@ -351,13 +450,24 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
     );
   }
 
-  Widget _buildOption(SubGame sg) {
+  // ✅ UI ONLY: card layout — colored left border, gradient circular icon,
+  // bold label with underline accent, trailing chevron. Tap logic unchanged.
+  // `scale` (0.62–1.0) shrinks icon/font/spacing together so cards fit the
+  // available grid height without overflowing.
+  Widget _buildOption(SubGame sg, int index, double scale) {
     final isSessionGated =
         sg.label == 'Jodi Digit' ||
         sg.label == 'Full Sangam' ||
         sg.label == 'Jodi Family' ||
         sg.label == 'Half Sangam';
     final isClosed = isSessionGated && !sg.enabled;
+    final Color accent = isClosed ? Colors.grey : _colorForIndex(index);
+
+    final double iconCircle = 78 * scale;
+    final double iconSize = 35 * scale;
+    final double fontSize = (15 * scale).clamp(10.5, 14).toDouble();
+    final double chevronSize = (34 * scale).clamp(24, 24).toDouble();
+    final double underlineWidth = 34 * scale;
 
     return GestureDetector(
       onTap: () {
@@ -502,41 +612,83 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
             ).showSnackBar(SnackBar(content: Text('Coming soon: ${sg.label}')));
         }
       },
-      child: Column(
-        children: [
-          Container(
-            height: 20.h,
-            width: 35.w,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black12,
-                  blurRadius: 2,
-                  offset: Offset(0, 3),
-                ),
-              ],
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border(left: BorderSide(color: accent, width: 4)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
-            child: Center(
-              child: Image.asset(
-                sg.imagePath,
-                width: 60,
-                height: 60,
-                color: isClosed ? Colors.grey : Colors.deepOrange,
+          ],
+        ),
+        padding: EdgeInsets.symmetric(
+          horizontal: 3.w,
+          vertical: (2.2 * scale).h,
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              right: 0,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  color: accent,
+                  size: chevronSize,
+                ),
               ),
             ),
-          ),
-          SizedBox(height: 1.h),
-          Text(
-            sg.label,
-            style: TextStyle(
-              fontSize: 17.sp,
-              fontWeight: FontWeight.bold,
-              color: isClosed ? Colors.grey : Colors.black,
+            Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: iconCircle,
+                    height: iconCircle,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        center: const Alignment(-0.3, -0.3),
+                        radius: 1.1,
+                        colors: [
+                          Color.lerp(accent, Colors.white, 0.15)!,
+                          accent,
+                        ],
+                      ),
+                    ),
+                    child: Center(
+                      child: Image.asset(
+                        sg.imagePath,
+                        width: iconSize,
+                        height: iconSize,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: (1.4 * scale).h),
+                  Text(
+                    sg.label,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: fontSize.sp,
+                      fontWeight: FontWeight.bold,
+                      color: isClosed ? Colors.grey : const Color(0xFF1B1B3A),
+                    ),
+                  ),
+                  SizedBox(height: (0.6 * scale).h),
+                  Container(width: underlineWidth, height: 3, color: accent),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

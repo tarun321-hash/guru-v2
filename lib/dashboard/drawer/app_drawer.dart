@@ -460,10 +460,6 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-// LinksListScreen
-// ═══════════════════════════════════════════════════════════════════════
-
 class LinksListScreen extends StatefulWidget {
   final String title;
   // Relative endpoint (e.g. 'get_how_to_play.php') — resolved against
@@ -489,8 +485,8 @@ class LinksListScreenState extends State<LinksListScreen> {
 
   String get _cacheKey => 'links_cache_${widget.apiUrl.hashCode}';
 
-  // Accent color cycling through cards — used for the divider, subtitle,
-  // trailing chevron button, and the bottom-right swoosh accent.
+  // Accent color cycling through cards — used for the icon gradient, divider,
+  // subtitle, trailing chevron button, and the bottom-right swoosh accent.
   static const List<Color> _accentColors = [
     Color(0xFFFF5722), // orange
     Color(0xFF2962FF), // blue
@@ -574,6 +570,17 @@ class LinksListScreenState extends State<LinksListScreen> {
       appBar: AppBar(
         titleSpacing: 0,
         leadingWidth: 68,
+        // ✅ UI ONLY: warm gradient header instead of a flat color, matching
+        // the reference design.
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFF6A00), Color(0xFFFF3D00)],
+            ),
+          ),
+        ),
         leading: Padding(
           padding: const EdgeInsets.only(left: 16),
           child: Center(
@@ -604,7 +611,7 @@ class LinksListScreenState extends State<LinksListScreen> {
             fontSize: 24,
           ),
         ),
-        backgroundColor: Colors.deepOrange,
+        backgroundColor: Colors.transparent,
         elevation: 0,
       ),
       body: _buildBody(),
@@ -733,9 +740,10 @@ class LinksListScreenState extends State<LinksListScreen> {
   }
 
   // ---------------------------------------------------------------------
-  // Card — purple gradient star icon, colored divider, title/subtitle,
-  // tinted trailing chevron button, and a decorative color swoosh in the
-  // bottom-right corner — matches the reference design.
+  // Card — rounded-square gradient icon with a white play button, colored
+  // divider, title/subtitle, tinted trailing chevron button, and a
+  // decorative color swoosh in the bottom-right corner — matches the
+  // reference design.
   // ---------------------------------------------------------------------
   Widget _buildLinkCard({
     required String title,
@@ -771,22 +779,35 @@ class LinksListScreenState extends State<LinksListScreen> {
                   ),
                   child: Row(
                     children: [
-                      // ── Purple gradient star icon ──
+                      // ── Rounded-square gradient icon with white play button ──
                       Container(
                         width: 58,
                         height: 58,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
                           gradient: LinearGradient(
-                            colors: [Color(0xFF9C27B0), Color(0xFF4A148C)],
+                            colors: [
+                              Color.lerp(accent, Colors.white, 0.18)!,
+                              accent,
+                            ],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                         ),
-                        child: const Icon(
-                          Icons.star_border_rounded,
-                          color: Colors.white,
-                          size: 30,
+                        child: Center(
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white,
+                            ),
+                            child: Icon(
+                              Icons.play_arrow_rounded,
+                              color: accent,
+                              size: 24,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 14),

@@ -25,6 +25,11 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
   static const Color _maroonDark = Color(0xFF4A0404);
   static const Color _maroonLight = Color(0xFF9E0A0A);
   static const Color _screenBg = Color(0xFFFBF4EE);
+  static const Color _quickAmountBg = Color(0xFFF4D999); // cream/gold card bg
+  static const Color _quickAmountBorder = Color(0xFFE9C371);
+  static const Color _walletIconBg = Color(
+    0xFFF6A623,
+  ); // gold wallet icon square
 
   // State
   int selectedAmount = 0;
@@ -36,7 +41,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
 
   String _depositVideoUrl = '';
 
-  // ✅ Quick-amount cards: 4 in row 1, 3 in row 2 (matches screenshot order)
+  // ✅ Quick-amount cards, 2 per row (matches screenshot order)
   static const List<int> _quickAmounts = [
     200,
     500,
@@ -45,15 +50,6 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
     5000,
     10000,
     20000,
-  ];
-  static const List<Color> _quickAmountColors = [
-    Color(0xFFE53935), // red     - 200
-    Color(0xFF1E56E8), // blue    - 500
-    Color(0xFFFF6F00), // orange  - 1000
-    Color(0xFF6D4C41), // brown   - 2000
-    Color(0xFF7C4DFF), // purple  - 5000
-    Color(0xFF00BCD4), // cyan    - 10000
-    Color(0xFF43A047), // green   - 20000
   ];
 
   @override
@@ -465,7 +461,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
   }
 
   // ---------------------------------------------------------------------
-  // Custom app bar — maroon gradient, back arrow, title, wallet pill
+  // Custom app bar — maroon gradient, back arrow, title, plain balance pill
   // ---------------------------------------------------------------------
   PreferredSizeWidget _buildAppBar() {
     return PreferredSize(
@@ -494,42 +490,27 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                     'Add Fund',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 20.sp,
+                      fontSize: 22.sp,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                 ),
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 6.w,
+                    vertical: 0.8.h,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.15),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.account_balance_wallet_rounded,
-                        color: _maroonLight,
-                        size: 16.sp,
-                      ),
-                      SizedBox(width: 1.5.w),
-                      Text(
-                        '₹ ${currentBalance.toStringAsFixed(2)}',
-                        style: TextStyle(
-                          color: const Color(0xFF14142B),
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14.sp,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    '₹ ${currentBalance.toStringAsFixed(2)}',
+                    style: TextStyle(
+                      color: const Color(0xFF14142B),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18.sp,
+                    ),
                   ),
                 ),
               ],
@@ -645,17 +626,18 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
     );
   }
 
-  // ✅ Total wallet balance — maroon gradient, gold wallet icon, shield check
+  // ✅ Total wallet balance — maroon gradient card, gold wallet icon left,
+  // amount + label stacked to the right (matches screenshot layout)
   Widget _buildWalletBalanceCard() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [_maroonDark, _maroonLight],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
             color: _maroonLight.withOpacity(0.35),
@@ -667,14 +649,11 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
       child: Row(
         children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 60,
+            height: 60,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Colors.amber, Color(0xFFEF6C00)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: _walletIconBg,
               borderRadius: BorderRadius.circular(16),
             ),
             // 🔁 Swap for Image.asset('assets/icons/wallet.png') once
@@ -682,30 +661,15 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
             child: const Icon(
               Icons.account_balance_wallet_rounded,
               color: Colors.white,
-              size: 28,
+              size: 30,
             ),
           ),
-          const SizedBox(width: 12),
-          Container(
-            height: 40,
-            width: 1.2,
-            color: Colors.white.withOpacity(0.35),
-          ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 18),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  'Total Wallet Balance',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14.5.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
@@ -713,114 +677,98 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                     '₹ ${currentBalance.toStringAsFixed(2)}',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 24.sp,
+                      fontSize: 26.sp,
                       fontWeight: FontWeight.bold,
                     ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Total Wallet Balance',
+                  style: TextStyle(
+                    color: Colors.amber[400],
+                    fontSize: 14.5.sp,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
           ),
-          Icon(Icons.gpp_good_rounded, color: Colors.amber[600], size: 30),
         ],
       ),
     );
   }
 
-  // ✅ Amount input — capsule shape, maroon rupee icon + edit icon
+  // ✅ "Enter Amount" label + plain rounded input box (matches screenshot)
   Widget _buildAmountInput() {
-    return TextFormField(
-      controller: _amountController,
-      keyboardType: TextInputType.number,
-      style: TextStyle(
-        fontSize: 18.sp,
-        fontWeight: FontWeight.bold,
-        color: Colors.black87,
-      ),
-      decoration: InputDecoration(
-        hintText: 'Enter Amount',
-        hintStyle: TextStyle(
-          color: Colors.grey[500],
-          fontSize: 16.sp,
-          fontWeight: FontWeight.w500,
-        ),
-        prefixIcon: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Container(
-            width: 36,
-            height: 36,
-            decoration: const BoxDecoration(
-              color: _maroonLight,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.currency_rupee,
-              color: Colors.white,
-              size: 20,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Enter Amount',
+          style: TextStyle(
+            color: Colors.black87,
+            fontSize: 16.5.sp,
+            fontWeight: FontWeight.bold,
           ),
         ),
-        suffixIcon: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Icon(Icons.edit_note_rounded, color: _maroonLight, size: 26),
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(100),
-          borderSide: BorderSide(color: Colors.grey[300]!, width: 1.2),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(100),
-          borderSide: BorderSide(color: Colors.grey[300]!, width: 1.2),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(100),
-          borderSide: const BorderSide(color: _maroonLight, width: 1.8),
-        ),
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 18),
-      ),
-    );
-  }
-
-  // ✅ Quick amount cards — 4 in row 1, 3 in row 2, coloured left borders
-  Widget _buildQuickAmountGrid() {
-    return Column(
-      children: [
-        Row(
-          children: [
-            for (int i = 0; i < 4; i++) ...[
-              if (i > 0) const SizedBox(width: 10),
-              Expanded(
-                child: _buildAmountCard(
-                  _quickAmounts[i],
-                  _quickAmountColors[i],
-                ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            for (int i = 4; i < 7; i++) ...[
-              if (i > 4) const SizedBox(width: 10),
-              Expanded(
-                child: _buildAmountCard(
-                  _quickAmounts[i],
-                  _quickAmountColors[i],
-                ),
-              ),
-            ],
-            const SizedBox(width: 10),
-            const Expanded(child: SizedBox.shrink()),
-          ],
+        SizedBox(height: 1.2.h),
+        TextFormField(
+          controller: _amountController,
+          keyboardType: TextInputType.number,
+          style: TextStyle(
+            fontSize: 18.sp,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
+          decoration: InputDecoration(
+            hintText: 'Enter Amount',
+            hintStyle: TextStyle(
+              color: Colors.grey[400],
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w500,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: Colors.grey[300]!, width: 1.2),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: Colors.grey[300]!, width: 1.2),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: _maroonLight, width: 1.8),
+            ),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 18,
+              horizontal: 18,
+            ),
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildAmountCard(int amt, Color color) {
+  // ✅ Quick amount cards — 2 per row, cream/gold pills (matches screenshot)
+  Widget _buildQuickAmountGrid() {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: _quickAmounts.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 2.6,
+      ),
+      itemBuilder: (context, index) => _buildAmountCard(_quickAmounts[index]),
+    );
+  }
+
+  Widget _buildAmountCard(int amt) {
     final sel = selectedAmount == amt;
     return GestureDetector(
       onTap: () {
@@ -830,98 +778,54 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
         });
       },
       child: Container(
-        height: 56,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: sel ? color.withOpacity(0.15) : Colors.white,
-          borderRadius: BorderRadius.circular(10),
+          color: _quickAmountBg,
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: sel ? color : Colors.grey.shade300,
-            width: sel ? 1.4 : 1,
+            color: sel ? _maroonLight : _quickAmountBorder,
+            width: sel ? 2 : 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 6,
-              offset: const Offset(0, 3),
-            ),
-          ],
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 5,
-              height: double.infinity,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(10),
-                  bottomLeft: Radius.circular(10),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    '₹$amt',
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+        child: Text(
+          '$amt',
+          style: const TextStyle(
+            fontSize: 19,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
         ),
       ),
     );
   }
 
-  // ✅ Pay Now button — maroon gradient, QR icon, divider
+  // ✅ Pay Now button — solid maroon pill, centered white bold text
   Widget _buildContinueButton() {
     return GestureDetector(
       onTap: _continueToPayment,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: 17),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [_maroonDark, _maroonLight],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
-          borderRadius: BorderRadius.circular(14),
+          color: _maroonDark,
+          borderRadius: BorderRadius.circular(30),
           boxShadow: [
             BoxShadow(
-              color: _maroonLight.withOpacity(0.35),
+              color: _maroonDark.withOpacity(0.35),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
           ],
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.qr_code, color: Colors.white, size: 26),
-            const SizedBox(width: 12),
-            Container(
-              height: 22,
-              width: 1.2,
-              color: Colors.white.withOpacity(0.5),
+        child: Center(
+          child: Text(
+            'Pay Now',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 18.sp,
+              fontWeight: FontWeight.bold,
             ),
-            const SizedBox(width: 12),
-            Text(
-              'Pay Now',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 17.sp,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -1005,13 +909,13 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (_depositVideoUrl.isNotEmpty) _buildDepositVideoBanner(),
+                    // if (_depositVideoUrl.isNotEmpty) _buildDepositVideoBanner(),
                     _buildWalletBalanceCard(),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 22),
                     _buildAmountInput(),
-                    const SizedBox(height: 15),
+                    SizedBox(height: 12.sp),
                     _buildQuickAmountGrid(),
-                    const SizedBox(height: 25),
+                    const SizedBox(height: 20),
                     _buildContinueButton(),
                   ],
                 ),

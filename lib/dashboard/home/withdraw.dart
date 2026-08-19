@@ -1187,7 +1187,7 @@ class _WithdrawPointsScreenState extends State<WithdrawPointsScreen> {
               // Withdraw Open/Close time — purple gradient card
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
+                  horizontal: 10,
                   vertical: 16,
                 ),
                 decoration: BoxDecoration(
@@ -1215,7 +1215,7 @@ class _WithdrawPointsScreenState extends State<WithdrawPointsScreen> {
                         opacity: 0.16,
                         child: Icon(
                           Icons.hourglass_bottom_rounded,
-                          size: 90,
+                          size: 110,
                           color: Colors.white,
                         ),
                       ),
@@ -1345,10 +1345,10 @@ class _WithdrawPointsScreenState extends State<WithdrawPointsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Text(
+                              Text(
                                 'Current Balance',
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 16.sp,
                                   fontWeight: FontWeight.w600,
                                   color: Color(0xFF6B7280),
                                 ),
@@ -1359,8 +1359,8 @@ class _WithdrawPointsScreenState extends State<WithdrawPointsScreen> {
                                 alignment: Alignment.centerLeft,
                                 child: Text(
                                   '₹${_currentBalance.toStringAsFixed(2)}',
-                                  style: const TextStyle(
-                                    fontSize: 27,
+                                  style: TextStyle(
+                                    fontSize: 25.sp,
                                     height: 1,
                                     fontWeight: FontWeight.w800,
                                     color: _purpleDark,
@@ -1618,25 +1618,25 @@ class _WithdrawPointsScreenState extends State<WithdrawPointsScreen> {
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w700,
-              fontSize: 13,
+              fontSize: 15.5.sp,
             ),
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 6),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               color: _purpleDark,
               fontWeight: FontWeight.w800,
-              fontSize: 13,
+              fontSize: 14.sp,
             ),
           ),
         ),

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:guru/services/api_client_service.dart';
+import 'package:sizer/sizer.dart';
 
 // ═══════════════════════════════════════════════════════════════════════
 // Wavy bottom-edge clipper used by the gradient header
@@ -25,6 +26,25 @@ class _HeaderWaveClipper extends CustomClipper<Path> {
       size.height - 15,
     );
     path.lineTo(size.width, 0);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+// ✅ UI ONLY: mirrored wave clipper for the decorative footer blob seen at
+// the bottom of the reference design.
+class _FooterWaveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.moveTo(0, size.height);
+    path.lineTo(0, 55);
+    path.quadraticBezierTo(size.width * 0.22, -15, size.width * 0.5, 35);
+    path.quadraticBezierTo(size.width * 0.78, 85, size.width, 20);
+    path.lineTo(size.width, size.height);
     path.close();
     return path;
   }
@@ -244,8 +264,10 @@ class _MyAccountPageState extends State<MyAccountPage> {
           fontWeight: FontWeight.w600,
           fontSize: 13,
         ),
-        filled: enabled ? false : true,
-        fillColor: Colors.grey.shade100,
+        // ✅ UI ONLY: keep the white background even when the field is
+        // disabled (e.g. the read-only mobile field), matching the
+        // reference — the `enabled` flag still blocks editing as before.
+        filled: false,
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
         prefixIcon: Padding(
           padding: const EdgeInsets.all(10),
@@ -325,9 +347,16 @@ class _MyAccountPageState extends State<MyAccountPage> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // ✅ UI ONLY: darker glowing circle behind the
+                            // back arrow, matching the reference.
                             Material(
-                              color: Colors.black.withOpacity(0.18),
-                              shape: const CircleBorder(),
+                              color: _brandDark.withOpacity(0.55),
+                              shape: CircleBorder(
+                                side: BorderSide(
+                                  color: Colors.white.withOpacity(0.25),
+                                  width: 1,
+                                ),
+                              ),
                               child: InkWell(
                                 customBorder: const CircleBorder(),
                                 onTap: () => Navigator.of(context).maybePop(),
@@ -386,6 +415,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
             // ═══════════════════════════════════════════════════
             // WHITE CARD (overlaps the header wave)
             // ═══════════════════════════════════════════════════
+            SizedBox(height: 2.h),
             Transform.translate(
               offset: const Offset(0, -60),
               child: Padding(
@@ -457,6 +487,8 @@ class _MyAccountPageState extends State<MyAccountPage> {
                                 ],
                               ),
                             ),
+                            // ✅ UI ONLY: solid (not outlined) pencil icon,
+                            // matching the reference.
                             Container(
                               width: 40,
                               height: 40,
@@ -465,7 +497,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
-                                Icons.edit_outlined,
+                                Icons.edit,
                                 color: _brandEnd,
                                 size: 20,
                               ),
@@ -522,6 +554,23 @@ class _MyAccountPageState extends State<MyAccountPage> {
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: [
+                                  // ✅ UI ONLY: faint dot texture on the
+                                  // button, matching the reference.
+                                  Positioned(
+                                    right: 60,
+                                    top: 0,
+                                    bottom: 0,
+                                    child: ClipRect(
+                                      child: Opacity(
+                                        opacity: 0.15,
+                                        child: _DotField(
+                                          color: Colors.white,
+                                          columns: 3,
+                                          rows: 3,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                   Padding(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 18,
@@ -599,20 +648,23 @@ class _MyAccountPageState extends State<MyAccountPage> {
                   ),
                   child: Row(
                     children: [
+                      // ✅ UI ONLY: solid gradient badge with a shield-check
+                      // glyph, matching the reference (was an outlined
+                      // circle with a plain verified-user icon).
                       Container(
                         width: 44,
                         height: 44,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: _brandStart.withOpacity(0.3),
-                            width: 2,
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [_brandStart, _brandEnd],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
                           ),
+                          shape: BoxShape.circle,
                         ),
-                        child: Icon(
-                          Icons.verified_user,
-                          color: _brandEnd,
+                        child: const Icon(
+                          Icons.gpp_good,
+                          color: Colors.white,
                           size: 22,
                         ),
                       ),
@@ -652,7 +704,45 @@ class _MyAccountPageState extends State<MyAccountPage> {
               ),
             ),
 
-            const SizedBox(height: 12),
+            // ═══════════════════════════════════════════════════
+            // ✅ UI ONLY: decorative footer wave + dot field, matching the
+            // bottom of the reference design. Purely visual — no
+            // interactive content.
+            // ═══════════════════════════════════════════════════
+            SizedBox(height: 12.h),
+            Transform.translate(
+              offset: const Offset(0, 20),
+              child: SizedBox(
+                height: 300,
+                width: double.infinity,
+                child: ClipPath(
+                  clipper: _FooterWaveClipper(),
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [_brandStart, _brandEnd, _brandDark],
+                      ),
+                    ),
+                    child: Align(
+                      alignment: Alignment.bottomRight,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Opacity(
+                          opacity: 0.35,
+                          child: _DotField(
+                            color: Colors.white,
+                            columns: 4,
+                            rows: 4,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),

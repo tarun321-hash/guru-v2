@@ -112,25 +112,65 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _launchURL(String url) async {
-    if (url.isEmpty) return;
-    final uri = Uri.parse(url);
+    if (url.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Chart not available for this game')),
+        );
+      }
+      return;
+    }
+
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme) {
+      debugPrint('Invalid chart URL: $url');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Chart link is invalid')));
+      }
+      return;
+    }
+
     try {
       final launched = await launchUrl(
         uri,
         mode: LaunchMode.externalApplication,
       );
-      if (!launched) {
+      if (!launched && mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Could not open link')));
       }
     } catch (e) {
       debugPrint('Launch URL error: $e');
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Error opening link')));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Error opening link')));
+      }
     }
   }
+  // Future<void> _launchURL(String url) async {
+  //   if (url.isEmpty) return;
+  //   final uri = Uri.parse(url);
+  //   try {
+  //     final launched = await launchUrl(
+  //       uri,
+  //       mode: LaunchMode.externalApplication,
+  //     );
+  //     if (!launched) {
+  //       ScaffoldMessenger.of(
+  //         context,
+  //       ).showSnackBar(const SnackBar(content: Text('Could not open link')));
+  //     }
+  //   } catch (e) {
+  //     debugPrint('Launch URL error: $e');
+  //     ScaffoldMessenger.of(
+  //       context,
+  //     ).showSnackBar(const SnackBar(content: Text('Error opening link')));
+  //   }
+  // }
 
   // ✅ Sequential instead of Future.wait — avoids firing 3 simultaneous
   // connections to the same shared-hosting server.
@@ -195,7 +235,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (cachedSettings != null) {
         final Map<String, dynamic> settings = jsonDecode(cachedSettings);
 
-        _appName = settings['app_name'] ?? 'GURUJI ONLINE';
+        _appName = settings['app_name'] ?? 'SAI ONLINE';
         _whatsappNumber = settings['whatsapp_number'] ?? '9823347055';
         _telegramUsername = settings['telegram_username'] ?? '9309778318';
 
@@ -263,7 +303,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         String baseBanner = settings['banner_image_url'] ?? '';
 
         setState(() {
-          _appName = settings['app_name'] ?? 'GURUJI ONLINE';
+          _appName = settings['app_name'] ?? 'SAI ONLINE';
           _appLogoUrl =
               (settings['app_logo_url'] ?? '').isNotEmpty
                   ? '${settings['app_logo_url']}?t=${DateTime.now().millisecondsSinceEpoch}'
@@ -521,7 +561,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ],
                     ),
                   ),
-                  // ---- OK button (gradient, sparkle dots) ----
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
                     child: Container(
@@ -825,6 +864,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     'close_bid_last': g.closeBidLast,
                     'status_text': g.statusText,
                     'disabled': g.disabled,
+                    'chart_link': g.chartLink, // 🔗 NEW — persist to cache
                   },
                 )
                 .toList();
@@ -1014,7 +1054,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         _refreshAll();
                       }
                     },
-                    onChart: () => _showGameTimeDialog(g),
+                    // 🔗 NEW — if admin pasted a chart link for this game,
+                    // open it directly instead of showing the time dialog.
+                    onChart: () {
+                      _launchURL(g.chartLink);
+                    },
                   ),
                 );
               }),
@@ -1024,111 +1068,94 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  // ---------------------------------------------------------------------
-  // App bar — gradient header with title + white wallet-balance pill
-  // ---------------------------------------------------------------------
   PreferredSizeWidget _buildAppBar() {
-    return PreferredSize(
-      preferredSize: const Size.fromHeight(kToolbarHeight),
-      child: Container(
+    return AppBar(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      flexibleSpace: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFFFF8A1E), Color(0xFFEE5A00)],
+            colors: [Color.fromARGB(255, 249, 64, 2), Color(0xFFFF8A1E)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
         ),
-        child: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          leading: Builder(
-            builder: (ctx) {
-              return IconButton(
-                icon: const Icon(Icons.menu, color: Colors.white),
-                onPressed: () => Scaffold.of(ctx).openDrawer(),
-              );
-            },
-          ),
-          title: Column(
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  _settingsLoaded && _appName.isNotEmpty
-                      ? _appName.toUpperCase()
-                      : 'SAI ONLINE',
-                  maxLines: 1,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 19.sp,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 60),
-                child: _diamondDivider(color: Colors.white70),
-              ),
-            ],
-          ),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 14),
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.9.h),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.12),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child:
-                    _loadingBalance
-                        ? SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.deepOrange,
-                          ),
-                        )
-                        : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.account_balance_wallet_rounded,
-                              color: Colors.deepOrange,
-                              size: 16.sp,
-                            ),
-                            SizedBox(width: 1.2.w),
-                            Text(
-                              _balance.toStringAsFixed(1),
-                              style: TextStyle(
-                                color: const Color(0xFF14142B),
-                                fontWeight: FontWeight.w800,
-                                fontSize: 13.sp,
-                              ),
-                            ),
-                          ],
-                        ),
+      ),
+      leading: Builder(
+        builder: (ctx) {
+          return IconButton(
+            icon: const Icon(Icons.menu, color: Colors.white),
+            onPressed: () => Scaffold.of(ctx).openDrawer(),
+          );
+        },
+      ),
+      title: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'SAI ONLINE',
+              maxLines: 1,
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
+                fontSize: 19.sp,
+                letterSpacing: 0.5,
               ),
             ),
-          ],
-        ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 60),
+            child: _diamondDivider(color: Colors.white70),
+          ),
+        ],
       ),
+      actions: [
+        Padding(
+          padding: const EdgeInsets.only(right: 14),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 0.8.h),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.white),
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child:
+                _loadingBalance
+                    ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.deepOrange,
+                      ),
+                    )
+                    : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.account_balance_wallet_rounded,
+                          color: Colors.white,
+                          size: 16.sp,
+                        ),
+                        SizedBox(width: 1.2.w),
+                        Text(
+                          _balance.toStringAsFixed(1),
+                          style: TextStyle(
+                            color: const Color.fromARGB(255, 241, 241, 243),
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+          ),
+        ),
+      ],
     );
   }
 
-  // ---------------------------------------------------------------------
-  // Add Money / Withdraw — colored action cards with icon + chevron
-  // ---------------------------------------------------------------------
   Widget _buildTopSection() => Padding(
     padding: EdgeInsets.symmetric(horizontal: 1.5.w, vertical: 0.6.h),
     child: Row(
@@ -1308,7 +1335,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 15.sp,
+                            fontSize: 17.sp,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.3,
                             color: const Color(0xFF14142B),
@@ -1415,7 +1442,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         label,
         textAlign: TextAlign.center,
         style: TextStyle(
-          fontSize: 10.sp,
+          fontSize: 15.5.sp,
           fontWeight: FontWeight.w700,
           color: Colors.black54,
           letterSpacing: 0.3,
@@ -1426,7 +1453,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         value,
         textAlign: TextAlign.center,
         style: TextStyle(
-          fontSize: 13.sp,
+          fontSize: 15.sp,
           fontWeight: FontWeight.w800,
           color: Colors.black87,
         ),
@@ -1497,7 +1524,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 label,
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 10.5.sp,
+                  fontSize: 12.5.sp,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.3,
                 ),
@@ -1583,11 +1610,17 @@ class ContactRow extends StatelessWidget {
 
   Widget _buildContactCard({
     required BuildContext context,
-    required IconData icon,
-    required Color iconColor,
+    IconData? icon,
+    String? imageAsset, // e.g. 'assets/icons/whatsapp.png'
+    Color? iconColor,
     required String label,
     required VoidCallback onTap,
   }) {
+    assert(
+      icon != null || imageAsset != null,
+      'Provide either an icon or an imageAsset',
+    );
+
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(12),
@@ -1600,9 +1633,9 @@ class ContactRow extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: 1.4.h, horizontal: 3.w),
           child: Row(
             children: [
-              // 🔁 Swap for Image.asset('assets/icons/whatsapp.png') /
-              // 'assets/icons/telegram.png' once you provide the images.
-              Icon(icon, color: iconColor, size: 20.sp),
+              imageAsset != null
+                  ? Image.asset(imageAsset, width: 30.sp, height: 25.sp)
+                  : Icon(icon, color: iconColor, size: 24.sp),
               SizedBox(width: 2.w),
               Expanded(
                 child: Text(
@@ -1610,7 +1643,7 @@ class ContactRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 14.5.sp,
+                    fontSize: 15.5.sp,
                     fontWeight: FontWeight.w800,
                     color: const Color(0xFF14142B),
                   ),
@@ -1637,8 +1670,7 @@ class ContactRow extends StatelessWidget {
           Expanded(
             child: _buildContactCard(
               context: context,
-              icon: Icons.chat_bubble_rounded,
-              iconColor: Colors.green,
+              imageAsset: 'assets/whatsapp.png',
               label: 'WhatsApp',
               onTap: () => _openWhatsApp(context),
             ),
@@ -1659,7 +1691,7 @@ class ContactRow extends StatelessWidget {
   }
 }
 
-// Game model unchanged
+// Game model — now carries an optional chart_link from the admin panel.
 class Game {
   final int gameId;
   final String gameName;
@@ -1671,6 +1703,7 @@ class Game {
   final String closeBidLast;
   final String statusText;
   final bool disabled;
+  final String chartLink; // 🔗 NEW
 
   Game({
     required this.gameId,
@@ -1683,6 +1716,7 @@ class Game {
     required this.closeBidLast,
     required this.statusText,
     required this.disabled,
+    required this.chartLink, // 🔗 NEW
   });
 
   factory Game.fromJson(Map<String, dynamic> j) => Game(
@@ -1696,5 +1730,6 @@ class Game {
     closeBidLast: j['close_bid_last'] as String,
     statusText: j['status_text'] as String,
     disabled: j['disabled'] as bool,
+    chartLink: (j['chart_link'] ?? '').toString(), // 🔗 NEW
   );
 }
