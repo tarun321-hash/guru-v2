@@ -21,12 +21,16 @@ class _WaveClipper extends CustomClipper<Path> {
     final path = Path();
     path.lineTo(0, size.height * 0.45);
     path.quadraticBezierTo(
-      size.width * 0.25, 0,
-      size.width * 0.5, size.height * 0.35,
+      size.width * 0.25,
+      0,
+      size.width * 0.5,
+      size.height * 0.35,
     );
     path.quadraticBezierTo(
-      size.width * 0.75, size.height * 0.65,
-      size.width, size.height * 0.15,
+      size.width * 0.75,
+      size.height * 0.65,
+      size.width,
+      size.height * 0.15,
     );
     path.lineTo(size.width, size.height);
     path.lineTo(0, size.height);
@@ -46,8 +50,10 @@ class _TopDomeClipper extends CustomClipper<Path> {
     final path = Path();
     path.lineTo(0, size.height * 0.55);
     path.quadraticBezierTo(
-      size.width * 0.5, -size.height * 0.65,
-      size.width, size.height * 0.55,
+      size.width * 0.5,
+      -size.height * 0.65,
+      size.width,
+      size.height * 0.55,
     );
     path.lineTo(size.width, 0);
     path.close();
@@ -57,6 +63,7 @@ class _TopDomeClipper extends CustomClipper<Path> {
   @override
   bool shouldReclip(CustomClipper<Path> oldClipper) => false;
 }
+
 enum _ReqStage { submitted, verifying }
 
 // 🔗 NEW: pop-in/bounce animation for the green check in the success modal
@@ -173,7 +180,11 @@ class _AnimatedBlueCheckIconState extends State<_AnimatedBlueCheckIcon>
             shape: BoxShape.circle,
             color: const Color(0xFF1E4FD6).withOpacity(0.08),
           ),
-          child: const Icon(Icons.check_circle, color: Color(0xFF1E4FD6), size: 44),
+          child: const Icon(
+            Icons.check_circle,
+            color: Color(0xFF1E4FD6),
+            size: 44,
+          ),
         ),
       ),
     );
@@ -237,7 +248,8 @@ class _DottedSpinnerPainter extends CustomPainter {
       final opacity = (i + 1) / dotCount;
       final dx = center.dx + (radius - dotRadius) * math.cos(angle);
       final dy = center.dy + (radius - dotRadius) * math.sin(angle);
-      final paint = Paint()..color = color.withOpacity(opacity.clamp(0.15, 1.0));
+      final paint =
+          Paint()..color = color.withOpacity(opacity.clamp(0.15, 1.0));
       canvas.drawCircle(Offset(dx, dy), dotRadius, paint);
     }
   }
@@ -251,7 +263,7 @@ class PaymentScreen extends StatefulWidget {
   final double amount;
   final String upiId;
   final String businessName;
-  final int? resumeRequestId; 
+  final int? resumeRequestId;
 
   const PaymentScreen({
     super.key,
@@ -293,29 +305,30 @@ class _PaymentScreenState extends State<PaymentScreen>
   Timer? _verifyCountdownTimer;
   _ReqStage _reqStage = _ReqStage.submitted;
   int _verifySecondsLeft = 5;
-  AnimationController? _verifyProgressController; // 🔗 NEW: smooth ring animation
+  AnimationController?
+  _verifyProgressController; // 🔗 NEW: smooth ring animation
   BuildContext? _trackingDialogContext;
   void Function(void Function())? _dialogSetState;
 
-
   @override
-void initState() {
-  super.initState();
-  _transactionId = 'TXN${DateTime.now().millisecondsSinceEpoch}';
-  _qrData = 'upi://pay?pa=${widget.upiId}'
-      '&pn=${Uri.encodeComponent(widget.businessName)}'
-      '&am=${widget.amount}'
-      '&cu=INR'
-      '&tn=${Uri.encodeComponent(_transactionId)}';
-  if (widget.resumeRequestId == null) {
-    _startTimer();
+  void initState() {
+    super.initState();
+    _transactionId = 'TXN${DateTime.now().millisecondsSinceEpoch}';
+    _qrData =
+        'upi://pay?pa=${widget.upiId}'
+        '&pn=${Uri.encodeComponent(widget.businessName)}'
+        '&am=${widget.amount}'
+        '&cu=INR'
+        '&tn=${Uri.encodeComponent(_transactionId)}';
+    if (widget.resumeRequestId == null) {
+      _startTimer();
+    }
+    if (widget.resumeRequestId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showTrackingModal(widget.resumeRequestId!);
+      });
+    }
   }
-  if (widget.resumeRequestId != null) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _showTrackingModal(widget.resumeRequestId!);
-    });
-  }
-}
 
   @override
   void dispose() {
@@ -348,7 +361,8 @@ void initState() {
     _statusPollTimer?.cancel();
     _verifyCountdownTimer?.cancel();
     _verifyProgressController?.stop(); // 🔗 NEW
-    if (_trackingDialogContext != null && Navigator.canPop(_trackingDialogContext!)) {
+    if (_trackingDialogContext != null &&
+        Navigator.canPop(_trackingDialogContext!)) {
       Navigator.of(_trackingDialogContext!).pop();
     }
     _trackingDialogContext = null;
@@ -376,9 +390,10 @@ void initState() {
   void _toast(String msg) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 
-  String get _amountLabel => widget.amount == widget.amount.roundToDouble()
-      ? widget.amount.toStringAsFixed(0)
-      : widget.amount.toStringAsFixed(2);
+  String get _amountLabel =>
+      widget.amount == widget.amount.roundToDouble()
+          ? widget.amount.toStringAsFixed(0)
+          : widget.amount.toStringAsFixed(2);
 
   void _copyUpiId() {
     Clipboard.setData(ClipboardData(text: widget.upiId));
@@ -386,24 +401,26 @@ void initState() {
   }
 
   Future<void> _downloadScanner() async {
-  try {
-    final boundary = _qrImageKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-    if (boundary == null) {
-      _toast('Scanner not ready yet, try again');
-      return;
+    try {
+      final boundary =
+          _qrImageKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
+      if (boundary == null) {
+        _toast('Scanner not ready yet, try again');
+        return;
+      }
+      final image = await boundary.toImage(pixelRatio: 3.0);
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (byteData == null) return;
+      await Gal.putImageBytes(
+        byteData.buffer.asUint8List(),
+        name: 'payment_scanner_${DateTime.now().millisecondsSinceEpoch}',
+      );
+      _toast('✅ Scanner saved to gallery');
+    } catch (e) {
+      _toast('Could not save scanner image');
     }
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-    if (byteData == null) return;
-    await Gal.putImageBytes(
-      byteData.buffer.asUint8List(),
-      name: 'payment_scanner_${DateTime.now().millisecondsSinceEpoch}',
-    );
-    _toast('✅ Scanner saved to gallery');
-  } catch (e) {
-    _toast('Could not save scanner image');
   }
-}
 
   // 🔗 NEW: paste clipboard content into the Transaction ID field
   Future<void> _pasteTransactionId() async {
@@ -453,21 +470,69 @@ void initState() {
 
   Future<void> _showMoreBanksModal() async {
     final List<Map<String, dynamic>> allBankApps = [
-      {'name': 'BHIM UPI', 'package': 'in.org.npci.upiapp', 'color': Colors.green},
-      {'name': 'ICICI Bank', 'package': 'com.csam.icici.bank.imobile', 'color': Colors.orange},
-      {'name': 'HDFC Bank', 'package': 'com.snapwork.hdfc', 'color': Colors.blue[900]!},
-      {'name': 'SBI Bank', 'package': 'com.sbi.lotusintouch', 'color': Colors.blue},
-      {'name': 'Axis Bank', 'package': 'com.axis.mobile', 'color': Colors.redAccent},
-      {'name': 'Kotak Bank', 'package': 'com.msf.kbank.mobile', 'color': Colors.red[900]!},
-      {'name': 'IDBI Bank', 'package': 'com.idbibank.mobile', 'color': Colors.green[800]!},
-      {'name': 'Bank of India', 'package': 'com.boi.mobile', 'color': Colors.orangeAccent},
+      {
+        'name': 'BHIM UPI',
+        'package': 'in.org.npci.upiapp',
+        'color': Colors.green,
+      },
+      {
+        'name': 'ICICI Bank',
+        'package': 'com.csam.icici.bank.imobile',
+        'color': Colors.orange,
+      },
+      {
+        'name': 'HDFC Bank',
+        'package': 'com.snapwork.hdfc',
+        'color': Colors.blue[900]!,
+      },
+      {
+        'name': 'SBI Bank',
+        'package': 'com.sbi.lotusintouch',
+        'color': Colors.blue,
+      },
+      {
+        'name': 'Axis Bank',
+        'package': 'com.axis.mobile',
+        'color': Colors.redAccent,
+      },
+      {
+        'name': 'Kotak Bank',
+        'package': 'com.msf.kbank.mobile',
+        'color': Colors.red[900]!,
+      },
+      {
+        'name': 'IDBI Bank',
+        'package': 'com.idbibank.mobile',
+        'color': Colors.green[800]!,
+      },
+      {
+        'name': 'Bank of India',
+        'package': 'com.boi.mobile',
+        'color': Colors.orangeAccent,
+      },
       {'name': 'PNB Bank', 'package': 'com.pnb.mbanking', 'color': Colors.red},
-      {'name': 'Amazon Pay', 'package': 'in.amazon.mShop.android.shopping', 'color': Colors.amber},
-      {'name': 'Freecharge', 'package': 'com.freecharge.android', 'color': Colors.blue},
+      {
+        'name': 'Amazon Pay',
+        'package': 'in.amazon.mShop.android.shopping',
+        'color': Colors.amber,
+      },
+      {
+        'name': 'Freecharge',
+        'package': 'com.freecharge.android',
+        'color': Colors.blue,
+      },
       {'name': 'MobiKwik', 'package': 'com.mobikwik_new', 'color': Colors.red},
-      {'name': 'Airtel Payments Bank', 'package': 'com.myairtelapp', 'color': Colors.red},
+      {
+        'name': 'Airtel Payments Bank',
+        'package': 'com.myairtelapp',
+        'color': Colors.red,
+      },
       {'name': 'WhatsApp', 'package': 'com.whatsapp', 'color': Colors.green},
-      {'name': 'Cred', 'package': 'com.dreamplug.androidapp', 'color': Colors.black},
+      {
+        'name': 'Cred',
+        'package': 'com.dreamplug.androidapp',
+        'color': Colors.black,
+      },
     ];
 
     List<Map<String, dynamic>> installedApps = [];
@@ -498,9 +563,10 @@ void initState() {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Select UPI App',
-                      style:
-                          TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Select UPI App',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: () => Navigator.pop(context),
@@ -514,32 +580,47 @@ void initState() {
               ),
               const SizedBox(height: 15),
               Expanded(
-                child: installedApps.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.mobile_off,
-                                size: 64, color: Colors.grey),
-                            const SizedBox(height: 16),
-                            Text('No UPI apps found',
+                child:
+                    installedApps.isEmpty
+                        ? Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.mobile_off,
+                                size: 64,
+                                color: Colors.grey,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'No UPI apps found',
                                 style: TextStyle(
-                                    fontSize: 16, color: Colors.grey[700])),
-                            const SizedBox(height: 8),
-                            Text('Please install a UPI app to continue',
+                                  fontSize: 16,
+                                  color: Colors.grey[700],
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Please install a UPI app to continue',
                                 style: TextStyle(
-                                    fontSize: 13, color: Colors.grey[500])),
-                          ],
+                                  fontSize: 13,
+                                  color: Colors.grey[500],
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                        : ListView.builder(
+                          itemCount: installedApps.length,
+                          itemBuilder: (context, index) {
+                            final app = installedApps[index];
+                            return _buildBankTile(
+                              app['name'],
+                              app['package'],
+                              app['color'],
+                            );
+                          },
                         ),
-                      )
-                    : ListView.builder(
-                        itemCount: installedApps.length,
-                        itemBuilder: (context, index) {
-                          final app = installedApps[index];
-                          return _buildBankTile(
-                              app['name'], app['package'], app['color']);
-                        },
-                      ),
               ),
             ],
           ),
@@ -560,9 +641,15 @@ void initState() {
           backgroundColor: color.withValues(alpha: 0.1),
           child: Icon(Icons.account_balance, color: color, size: 24),
         ),
-        title: Text(name,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+        title: Text(
+          name,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        trailing: const Icon(
+          Icons.arrow_forward_ios,
+          size: 16,
+          color: Colors.grey,
+        ),
         onTap: () {
           Navigator.pop(context);
           _handleAppLaunch(name, packageName);
@@ -594,9 +681,10 @@ void initState() {
 
         if (!mounted) return;
 
-        final int? requestId = data['data'] != null
-            ? int.tryParse(data['data']['request_id'].toString())
-            : null;
+        final int? requestId =
+            data['data'] != null
+                ? int.tryParse(data['data']['request_id'].toString())
+                : null;
 
         if (requestId == null) {
           _toast('Submitted, but could not track status.');
@@ -604,9 +692,14 @@ void initState() {
         }
         final prefs = await SharedPreferences.getInstance();
         await prefs.setInt('pending_deposit_id_${widget.mobile}', requestId);
-        await prefs.setDouble('pending_deposit_amount_${widget.mobile}', widget.amount);
+        await prefs.setDouble(
+          'pending_deposit_amount_${widget.mobile}',
+          widget.amount,
+        );
 
-        _showTrackingModal(requestId); // 🔗 NEW: Image-1 style modal + live polling
+        _showTrackingModal(
+          requestId,
+        ); // 🔗 NEW: Image-1 style modal + live polling
       } else {
         _toast(data['message'] ?? 'Failed to submit request');
       }
@@ -646,15 +739,21 @@ void initState() {
 
   void _startStatusPolling(int requestId) {
     _statusPollTimer?.cancel();
-    _statusPollTimer = Timer.periodic(const Duration(seconds: 3), (timer) async {
+    _statusPollTimer = Timer.periodic(const Duration(seconds: 3), (
+      timer,
+    ) async {
       try {
-        final res = await ApiClient.get('$_statusEndpoint?request_id=$requestId');
+        final res = await ApiClient.get(
+          '$_statusEndpoint?request_id=$requestId',
+        );
         if (res['success'] == true) {
           final status = (res['data']['status'] ?? 'pending').toString();
-if (status == 'approved' || status == 'rejected' || status == 'incorrect_txn_id') {
-  timer.cancel();
-  _beginVerificationCountdown(status);
-}
+          if (status == 'approved' ||
+              status == 'rejected' ||
+              status == 'incorrect_txn_id') {
+            timer.cancel();
+            _beginVerificationCountdown(status);
+          }
         }
       } catch (_) {
         // transient network hiccup — keep polling, don't disturb the modal
@@ -697,7 +796,8 @@ if (status == 'approved' || status == 'rejected' || status == 'incorrect_txn_id'
     SharedPreferences.getInstance().then(
       (prefs) => prefs.remove('pending_deposit_id_${widget.mobile}'),
     );
-    if (_trackingDialogContext != null && Navigator.canPop(_trackingDialogContext!)) {
+    if (_trackingDialogContext != null &&
+        Navigator.canPop(_trackingDialogContext!)) {
       Navigator.of(_trackingDialogContext!).pop();
     }
     _trackingDialogContext = null;
@@ -720,29 +820,38 @@ if (status == 'approved' || status == 'rejected' || status == 'incorrect_txn_id'
         }
       });
     } else if (finalStatus == 'incorrect_txn_id') {
-  _showIncorrectTxnIdModal(); // 🔗 new — built once you share the image
-} else {
-  _showRejectedModal();
-}
+      _showIncorrectTxnIdModal(); // 🔗 new — built once you share the image
+    } else {
+      _showRejectedModal();
+    }
   }
 
   Future<void> _launchGooglePayWithAmount() async {
-  final gpayUri = Uri.parse(
-    'tez://upi/pay?pa=${widget.upiId}'
-    '&pn=${Uri.encodeComponent(widget.businessName)}'
-    '&am=${widget.amount}'
-    '&cu=INR'
-    '&tn=${Uri.encodeComponent(_transactionId)}',
-  );
-  try {
-    final launched = await launchUrl(gpayUri, mode: LaunchMode.externalApplication);
-    if (!launched) {
-      await _handleAppLaunch('Google Pay', 'com.google.android.apps.nbu.paisa.user');
+    final gpayUri = Uri.parse(
+      'tez://upi/pay?pa=${widget.upiId}'
+      '&pn=${Uri.encodeComponent(widget.businessName)}'
+      '&am=${widget.amount}'
+      '&cu=INR'
+      '&tn=${Uri.encodeComponent(_transactionId)}',
+    );
+    try {
+      final launched = await launchUrl(
+        gpayUri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        await _handleAppLaunch(
+          'Google Pay',
+          'com.google.android.apps.nbu.paisa.user',
+        );
+      }
+    } catch (_) {
+      await _handleAppLaunch(
+        'Google Pay',
+        'com.google.android.apps.nbu.paisa.user',
+      );
     }
-  } catch (_) {
-    await _handleAppLaunch('Google Pay', 'com.google.android.apps.nbu.paisa.user');
   }
-}
 
   // 🔗 RESTORED: original two-stage dialog (Image 1 = submitted, Image 2 =
   // verifying countdown) — blue check now pops in once, the small
@@ -785,99 +894,118 @@ if (status == 'approved' || status == 'rejected' || status == 'incorrect_txn_id'
                       Padding(
                         padding: EdgeInsets.only(top: 1.5.h),
                         child: SizedBox(
-                    width: 200,
-                    height: 120,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Positioned(
-                          top: 10,
-                          left: 20,
-                          child: Transform.rotate(
-                            angle: 0.5,
-                            child: Icon(Icons.square_rounded,
-                                color: const Color(0xFF2C3E86).withOpacity(0.85),
-                                size: 10),
-                          ),
-                        ),
-                        Positioned(
-                          top: 2,
-                          right: 26,
-                          child: Icon(Icons.auto_awesome,
-                              color: Colors.orange.withOpacity(0.9), size: 14),
-                        ),
-                        Positioned(
-                          top: 30,
-                          right: 8,
-                          child: Icon(Icons.star_rounded,
-                              color: Colors.blue.withOpacity(0.8), size: 12),
-                        ),
-                        Positioned(
-                          bottom: 20,
-                          left: 16,
-                          child: Icon(Icons.star_rounded,
-                              color: Colors.teal.withOpacity(0.8), size: 11),
-                        ),
-                        Positioned(
-                          bottom: 36,
-                          left: 2,
-                          child: Transform.rotate(
-                            angle: 0.7,
-                            child: Icon(Icons.square_rounded,
-                                color: const Color(0xFF2C3E86).withOpacity(0.7),
-                                size: 8),
-                          ),
-                        ),
-                        Positioned(
-                          bottom: 16,
-                          right: 20,
-                          child: Transform.rotate(
-                            angle: 0.4,
-                            child: Icon(Icons.square_rounded,
-                                color: Colors.deepPurple.withOpacity(0.75),
-                                size: 9),
-                          ),
-                        ),
-                        Container(
-                          width: 100,
-                          height: 100,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.white.withOpacity(0.9),
-                                blurRadius: 24,
-                                spreadRadius: 8,
+                          width: 200,
+                          height: 120,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Positioned(
+                                top: 10,
+                                left: 20,
+                                child: Transform.rotate(
+                                  angle: 0.5,
+                                  child: Icon(
+                                    Icons.square_rounded,
+                                    color: const Color(
+                                      0xFF2C3E86,
+                                    ).withOpacity(0.85),
+                                    size: 10,
+                                  ),
+                                ),
                               ),
+                              Positioned(
+                                top: 2,
+                                right: 26,
+                                child: Icon(
+                                  Icons.auto_awesome,
+                                  color: Colors.orange.withOpacity(0.9),
+                                  size: 14,
+                                ),
+                              ),
+                              Positioned(
+                                top: 30,
+                                right: 8,
+                                child: Icon(
+                                  Icons.star_rounded,
+                                  color: Colors.blue.withOpacity(0.8),
+                                  size: 12,
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 20,
+                                left: 16,
+                                child: Icon(
+                                  Icons.star_rounded,
+                                  color: Colors.teal.withOpacity(0.8),
+                                  size: 11,
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 36,
+                                left: 2,
+                                child: Transform.rotate(
+                                  angle: 0.7,
+                                  child: Icon(
+                                    Icons.square_rounded,
+                                    color: const Color(
+                                      0xFF2C3E86,
+                                    ).withOpacity(0.7),
+                                    size: 8,
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 16,
+                                right: 20,
+                                child: Transform.rotate(
+                                  angle: 0.4,
+                                  child: Icon(
+                                    Icons.square_rounded,
+                                    color: Colors.deepPurple.withOpacity(0.75),
+                                    size: 9,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                width: 100,
+                                height: 100,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.white.withOpacity(0.9),
+                                      blurRadius: 24,
+                                      spreadRadius: 8,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                width: 82,
+                                height: 82,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.06),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                width: 70,
+                                height: 70,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.green.withOpacity(0.08),
+                                ),
+                              ),
+                              const _AnimatedCheckIcon(), // 🔗 same animated check as success modal
                             ],
                           ),
-                        ),
-                        Container(
-                          width: 82,
-                          height: 82,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.06),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          width: 70,
-                          height: 70,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.green.withOpacity(0.08),
-                          ),
-                        ),
-                        const _AnimatedCheckIcon(), // 🔗 same animated check as success modal
-                      ],
-                    ),
                         ),
                       ),
                     ],
@@ -887,103 +1015,137 @@ if (status == 'approved' || status == 'rejected' || status == 'incorrect_txn_id'
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                  SizedBox(height: 0.4.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(width: 14, height: 1.4, color: const Color(0xFF2E7D32).withOpacity(0.5)),
-                      SizedBox(width: 2.w),
-                      const Icon(Icons.circle, size: 4, color: Color(0xFF2E7D32)),
-                      SizedBox(width: 2.w),
-                      Container(width: 14, height: 1.4, color: const Color(0xFF2E7D32).withOpacity(0.5)),
-                    ],
-                  ),
-                  SizedBox(height: 0.6.h),
-                  Text(
-                    'Payment Request',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 19.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  SizedBox(height: 0.3.h),
-                  Text(
-                    'Submit Ho Gayi ✅',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 19.sp,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF2E7D32),
-                    ),
-                  ),
-                  SizedBox(height: 1.h),
-                  Text(
-                    'Aapka payment verification process mein hai.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 14.5.sp, color: Colors.black54),
-                  ),
-                  SizedBox(height: 2.h),
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(vertical: 1.8.h, horizontal: 4.w),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF2E7D32).withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF2E7D32),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.account_balance_wallet,
-                              color: Colors.white, size: 21),
+                        SizedBox(height: 0.4.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 14,
+                              height: 1.4,
+                              color: const Color(0xFF2E7D32).withOpacity(0.5),
+                            ),
+                            SizedBox(width: 2.w),
+                            const Icon(
+                              Icons.circle,
+                              size: 4,
+                              color: Color(0xFF2E7D32),
+                            ),
+                            SizedBox(width: 2.w),
+                            Container(
+                              width: 14,
+                              height: 1.4,
+                              color: const Color(0xFF2E7D32).withOpacity(0.5),
+                            ),
+                          ],
                         ),
-                        SizedBox(width: 3.w),
+                        SizedBox(height: 0.6.h),
                         Text(
-                          'Amount: ',
+                          'Payment Request',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 17.sp,
+                            fontSize: 19.sp,
                             fontWeight: FontWeight.bold,
                             color: Colors.black87,
                           ),
                         ),
+                        SizedBox(height: 0.3.h),
                         Text(
-                          '₹${widget.amount.toStringAsFixed(2)}',
+                          'Submit Ho Gayi ✅',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 20.sp,
+                            fontSize: 19.sp,
                             fontWeight: FontWeight.bold,
                             color: const Color(0xFF2E7D32),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    'please 2–5 minutes wait karein. Verification ke baad amount wallet mein add ho jayega.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 15.5.sp, color: Colors.black54, fontWeight: FontWeight.w500),
-                  ),
-                  SizedBox(height: 0.8.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const _DottedSpinner(size: 24, color: Color(0xFF2E7D32)), // 🔗 bigger loader
-                      SizedBox(width: 2.w),
-                      Flexible(
-                        child: Text('Payment Verification in Progress…',
-                            style: TextStyle(fontSize: 15.5.sp, fontWeight: FontWeight.w600, color: Colors.grey[700])),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 1.6.h),
+                        SizedBox(height: 1.h),
+                        Text(
+                          'Aapka payment verification process mein hai.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14.5.sp,
+                            color: Colors.black54,
+                          ),
+                        ),
+                        SizedBox(height: 2.h),
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.symmetric(
+                            vertical: 1.8.h,
+                            horizontal: 4.w,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF2E7D32).withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFF2E7D32),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.account_balance_wallet,
+                                  color: Colors.white,
+                                  size: 21,
+                                ),
+                              ),
+                              SizedBox(width: 3.w),
+                              Text(
+                                'Amount: ',
+                                style: TextStyle(
+                                  fontSize: 17.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              Text(
+                                '₹${widget.amount.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  fontSize: 20.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFF2E7D32),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(
+                          'please 2–5 minutes wait karein. Verification ke baad amount wallet mein add ho jayega.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15.5.sp,
+                            color: Colors.black54,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        SizedBox(height: 0.8.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const _DottedSpinner(
+                              size: 24,
+                              color: Color(0xFF2E7D32),
+                            ), // 🔗 bigger loader
+                            SizedBox(width: 2.w),
+                            Flexible(
+                              child: Text(
+                                'Payment Verification in Progress…',
+                                style: TextStyle(
+                                  fontSize: 15.5.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.grey[700],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 1.6.h),
                       ],
                     ),
                   ),
@@ -1011,8 +1173,11 @@ if (status == 'approved' || status == 'rejected' || status == 'incorrect_txn_id'
                               color: Colors.white,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.shield,
-                                color: Color(0xFF2E7D32), size: 14),
+                            child: const Icon(
+                              Icons.shield,
+                              color: Color(0xFF2E7D32),
+                              size: 14,
+                            ),
                           ),
                           SizedBox(width: 2.w),
                           Flexible(
@@ -1032,67 +1197,81 @@ if (status == 'approved' || status == 'rejected' || status == 'incorrect_txn_id'
                   ),
                 ] else ...[
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 3.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 5.w,
+                      vertical: 3.h,
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                  // ---- Image 2: verifying countdown ----
-                  SizedBox(
-                    width: 70,
-                    height: 70,
-                    child: AnimatedBuilder(
-                      animation: _verifyProgressController ?? kAlwaysCompleteAnimation,
-                      builder: (context, _) {
-                        final progressValue = _verifyProgressController != null
-                            ? (1 - _verifyProgressController!.value).clamp(0.0, 1.0)
-                            : 1.0;
-                        return CircularProgressIndicator(
-                          value: progressValue, // 🔗 smooth, not per-second jumps
-                          strokeWidth: 4.5,
-                          backgroundColor: Colors.grey.shade200,
-                          color: const Color(0xFF1E4FD6),
-                        );
-                      },
-                    ),
-                  ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    'Payment Verify Ho Raha Hai',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 19.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  SizedBox(height: 1.h),
-                  Text(
-                    'please thoda wait karein…',
-                    style: TextStyle(fontSize: 14.5.sp, color: Colors.black54),
-                  ),
-                  SizedBox(height: 1.6.h),
-                  Container(
-                    width: 54,
-                    height: 54,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFF1E4FD6).withOpacity(0.08),
-                    ),
-                    child: Text(
-                      '$_verifySecondsLeft',
-                      style: TextStyle(
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF1E4FD6),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 1.2.h),
-                  Text(
-                    'Please wait • Verification in progress',
-                    style: TextStyle(fontSize: 13.sp, color: Colors.grey[600]),
-                  ),
+                        // ---- Image 2: verifying countdown ----
+                        SizedBox(
+                          width: 70,
+                          height: 70,
+                          child: AnimatedBuilder(
+                            animation:
+                                _verifyProgressController ??
+                                kAlwaysCompleteAnimation,
+                            builder: (context, _) {
+                              final progressValue =
+                                  _verifyProgressController != null
+                                      ? (1 - _verifyProgressController!.value)
+                                          .clamp(0.0, 1.0)
+                                      : 1.0;
+                              return CircularProgressIndicator(
+                                value:
+                                    progressValue, // 🔗 smooth, not per-second jumps
+                                strokeWidth: 4.5,
+                                backgroundColor: Colors.grey.shade200,
+                                color: const Color(0xFF1E4FD6),
+                              );
+                            },
+                          ),
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(
+                          'Payment Verify Ho Raha Hai',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 19.sp,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        SizedBox(height: 1.h),
+                        Text(
+                          'please thoda wait karein…',
+                          style: TextStyle(
+                            fontSize: 14.5.sp,
+                            color: Colors.black54,
+                          ),
+                        ),
+                        SizedBox(height: 1.6.h),
+                        Container(
+                          width: 54,
+                          height: 54,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0xFF1E4FD6).withOpacity(0.08),
+                          ),
+                          child: Text(
+                            '$_verifySecondsLeft',
+                            style: TextStyle(
+                              fontSize: 22.sp,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF1E4FD6),
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 1.2.h),
+                        Text(
+                          'Please wait • Verification in progress',
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            color: Colors.grey[600],
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -1131,7 +1310,11 @@ if (status == 'approved' || status == 'rejected' || status == 'incorrect_txn_id'
                         shape: BoxShape.circle,
                         color: Color(0xFFE53935),
                       ),
-                      child: const Icon(Icons.close, color: Colors.white, size: 36),
+                      child: const Icon(
+                        Icons.close,
+                        color: Colors.white,
+                        size: 36,
+                      ),
                     ),
                     SizedBox(height: 2.h),
                     Text(
@@ -1146,7 +1329,10 @@ if (status == 'approved' || status == 'rejected' || status == 'incorrect_txn_id'
                     Text(
                       'Aapki request submit ho gayi thi, lekin payment receive nahi hui.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 15.5.sp, color: Colors.black87),
+                      style: TextStyle(
+                        fontSize: 15.5.sp,
+                        color: Colors.black87,
+                      ),
                     ),
                     SizedBox(height: 0.6.h),
                     Text(
@@ -1165,24 +1351,42 @@ if (status == 'approved' || status == 'rejected' || status == 'incorrect_txn_id'
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('📌 User Guide',
-                              style: TextStyle(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: const Color(0xFF1E4FD6))),
+                          Text(
+                            '📌 User Guide',
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF1E4FD6),
+                            ),
+                          ),
                           SizedBox(height: 1.h),
                           _guideStep(1, 'Pehle payment complete karein.'),
-                          _guideStep(2, 'Payment ke baad Transaction ID enter karein.'),
-                          _guideStep(3, 'Payment details sahi tarah enter karein.'),
-                          _guideStep(4, 'Phir Submit Payment Request par click karein.'),
-                          _guideStep(5, 'Payment verify hone ke baad request process ki jayegi.'),
+                          _guideStep(
+                            2,
+                            'Payment ke baad Transaction ID enter karein.',
+                          ),
+                          _guideStep(
+                            3,
+                            'Payment details sahi tarah enter karein.',
+                          ),
+                          _guideStep(
+                            4,
+                            'Phir Submit Payment Request par click karein.',
+                          ),
+                          _guideStep(
+                            5,
+                            'Payment verify hone ke baad request process ki jayegi.',
+                          ),
                         ],
                       ),
                     ),
                     SizedBox(height: 1.6.h),
                     Container(
                       width: double.infinity,
-                      padding: EdgeInsets.symmetric(vertical: 1.2.h, horizontal: 2.w),
+                      padding: EdgeInsets.symmetric(
+                        vertical: 1.2.h,
+                        horizontal: 2.w,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFF8E1),
                         borderRadius: BorderRadius.circular(10),
@@ -1190,7 +1394,10 @@ if (status == 'approved' || status == 'rejected' || status == 'incorrect_txn_id'
                       child: Text(
                         '⚠️ Payment complete kiye bina request submit na karein.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 14.5.sp, color: Colors.brown[700]),
+                        style: TextStyle(
+                          fontSize: 14.5.sp,
+                          color: Colors.brown[700],
+                        ),
                       ),
                     ),
                     SizedBox(height: 2.h),
@@ -1228,188 +1435,241 @@ if (status == 'approved' || status == 'rejected' || status == 'incorrect_txn_id'
   }
 
   // 🔗 NEW: Incorrect Transaction ID modal — matches reference screenshot
-void _showIncorrectTxnIdModal() {
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (ctx) {
-      return Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: EdgeInsets.symmetric(horizontal: 6.w),
-        child: Material(
-          color: Colors.transparent,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: Container(
-              color: Colors.white,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // top orange accent strip
-                  Container(height: 4, width: double.infinity, color: const Color(0xFFFFA726)),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 3.h),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Container(
-                              width: 74,
-                              height: 74,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: const Color(0xFFFFA726).withOpacity(0.12),
+  void _showIncorrectTxnIdModal() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.symmetric(horizontal: 6.w),
+          child: Material(
+            color: Colors.transparent,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: Container(
+                color: Colors.white,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // top orange accent strip
+                    Container(
+                      height: 4,
+                      width: double.infinity,
+                      color: const Color(0xFFFFA726),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 5.w,
+                        vertical: 3.h,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Container(
+                                width: 74,
+                                height: 74,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: const Color(
+                                    0xFFFFA726,
+                                  ).withOpacity(0.12),
+                                ),
                               ),
+                              const Icon(
+                                Icons.warning_rounded,
+                                color: Color(0xFFFFA726),
+                                size: 46,
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 2.h),
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: 'Transaction ID ',
+                                  style: TextStyle(
+                                    color: Colors.black87,
+                                    fontSize: 21.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: 'सही नहीं है',
+                                  style: TextStyle(
+                                    color: const Color(0xFFFB8C00),
+                                    fontSize: 21.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const Icon(Icons.warning_rounded,
-                                color: Color(0xFFFFA726), size: 46),
-                          ],
-                        ),
-                        SizedBox(height: 2.h),
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: 'Transaction ID ',
-                                style: TextStyle(
-                                  color: Colors.black87,
-                                  fontSize: 21.sp,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              TextSpan(
-                                text: 'सही नहीं है',
-                                style: TextStyle(
-                                  color: const Color(0xFFFB8C00),
-                                  fontSize: 21.sp,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: 1.2.h),
-                        Text(
-                          'आपके द्वारा दर्ज की गई Transaction ID मान्य नहीं है। सही Transaction ID नीचे दिए गए steps से देखकर दर्ज करें।',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 14.5.sp, color: Colors.black54),
-                        ),
-                        SizedBox(height: 2.h),
-                        Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.all(3.5.w),
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade50,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.grey.shade200),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _txnGuideStep(1, 'अपना UPI App खोलें',
-                                  'जिस UPI App से आपने payment किया है, जैसे Google Pay, PhonePe या Paytm खोलें।'),
-                              Divider(height: 2.4.h, color: Colors.grey.shade200),
-                              _txnGuideStep(2, 'Payment Details खोलें',
-                                  'अपनी की गई payment पर जाकर Transaction Details / Payment Details खोलें।'),
-                              Divider(height: 2.4.h, color: Colors.grey.shade200),
-                              _txnGuideStep(3, 'सही Transaction ID दर्ज करें',
-                                  'वहाँ दिखाई गई Transaction ID को ध्यान से दर्ज करके Submit करें।'),
-                            ],
-                          ),
-                        ),
-                        SizedBox(height: 1.6.h),
-                        Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.symmetric(vertical: 1.2.h, horizontal: 2.w),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFF8E1),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            '⚠️ कृपया किसी दूसरी payment की Transaction ID दर्ज न करें।',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 14.sp, color: Colors.brown[700]),
                           ),
-                        ),
-                        SizedBox(height: 2.h),
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.of(ctx).pop();
-                            _resetForTxnIdRetry();
-                          },
-                          child: Container(
+                          SizedBox(height: 1.2.h),
+                          Text(
+                            'आपके द्वारा दर्ज की गई Transaction ID मान्य नहीं है। सही Transaction ID नीचे दिए गए steps से देखकर दर्ज करें।',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14.5.sp,
+                              color: Colors.black54,
+                            ),
+                          ),
+                          SizedBox(height: 2.h),
+                          Container(
                             width: double.infinity,
-                            padding: EdgeInsets.symmetric(vertical: 1.6.h),
+                            padding: EdgeInsets.all(3.5.w),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE53935),
+                              color: Colors.grey.shade50,
                               borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: Colors.grey.shade200),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _txnGuideStep(
+                                  1,
+                                  'अपना UPI App खोलें',
+                                  'जिस UPI App से आपने payment किया है, जैसे Google Pay, PhonePe या Paytm खोलें।',
+                                ),
+                                Divider(
+                                  height: 2.4.h,
+                                  color: Colors.grey.shade200,
+                                ),
+                                _txnGuideStep(
+                                  2,
+                                  'Payment Details खोलें',
+                                  'अपनी की गई payment पर जाकर Transaction Details / Payment Details खोलें।',
+                                ),
+                                Divider(
+                                  height: 2.4.h,
+                                  color: Colors.grey.shade200,
+                                ),
+                                _txnGuideStep(
+                                  3,
+                                  'सही Transaction ID दर्ज करें',
+                                  'वहाँ दिखाई गई Transaction ID को ध्यान से दर्ज करके Submit करें।',
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 1.6.h),
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              vertical: 1.2.h,
+                              horizontal: 2.w,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF8E1),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
-                              'दोबारा Transaction ID दर्ज करें',
+                              '⚠️ कृपया किसी दूसरी payment की Transaction ID दर्ज न करें।',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16.5.sp,
-                                fontWeight: FontWeight.bold,
+                                fontSize: 14.sp,
+                                color: Colors.brown[700],
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                          SizedBox(height: 2.h),
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.of(ctx).pop();
+                              _resetForTxnIdRetry();
+                            },
+                            child: Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.symmetric(vertical: 1.6.h),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE53935),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Text(
+                                'दोबारा Transaction ID दर्ज करें',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16.5.sp,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      );
-    },
-  );
-}
+        );
+      },
+    );
+  }
 
-Widget _txnGuideStep(int n, String title, String desc) {
-  return Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      CircleAvatar(
-        radius: 13,
-        backgroundColor: const Color(0xFFFB8C00),
-        child: Text('$n', style: const TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.bold)),
-      ),
-      SizedBox(width: 2.5.w),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: TextStyle(fontSize: 14.5.sp, fontWeight: FontWeight.bold, color: Colors.black87)),
-            SizedBox(height: 0.3.h),
-            Text(desc, style: TextStyle(fontSize: 13.sp, color: Colors.grey[600])),
-          ],
+  Widget _txnGuideStep(int n, String title, String desc) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          radius: 13,
+          backgroundColor: const Color(0xFFFB8C00),
+          child: Text(
+            '$n',
+            style: const TextStyle(
+              fontSize: 13,
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ),
-      ),
-    ],
-  );
-}
+        SizedBox(width: 2.5.w),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14.5.sp,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+              SizedBox(height: 0.3.h),
+              Text(
+                desc,
+                style: TextStyle(fontSize: 13.sp, color: Colors.grey[600]),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
-// 🔗 NEW: clears only the txn id field — payment was already made, QR/timer untouched
-// 🔗 UPDATED: clears the txn id field AND restarts the 2-minute payment
-// timer fresh. QR/UPI details stay the same (payment was already made),
-// but the user gets a full new 2-min window to re-enter the correct
-// Transaction ID. If they don't submit in time, _expireQR() fires as
-// usual and pops back to AddWalletScreen.
-void _resetForTxnIdRetry() {
-  if (!mounted) return;
-  setState(() {
-    _busy = false;
-    _timeLeft = 120;
-    _txnIdController.clear();
-  });
-  _startTimer();
-}
+  // 🔗 NEW: clears only the txn id field — payment was already made, QR/timer untouched
+  // 🔗 UPDATED: clears the txn id field AND restarts the 2-minute payment
+  // timer fresh. QR/UPI details stay the same (payment was already made),
+  // but the user gets a full new 2-min window to re-enter the correct
+  // Transaction ID. If they don't submit in time, _expireQR() fires as
+  // usual and pops back to AddWalletScreen.
+  void _resetForTxnIdRetry() {
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _timeLeft = 120;
+      _txnIdController.clear();
+    });
+    _startTimer();
+  }
 
   Widget _guideStep(int n, String text) {
     return Padding(
@@ -1420,11 +1680,17 @@ void _resetForTxnIdRetry() {
           CircleAvatar(
             radius: 12,
             backgroundColor: const Color(0xFF1E4FD6),
-            child: Text('$n', style: const TextStyle(fontSize: 13, color: Colors.white)),
+            child: Text(
+              '$n',
+              style: const TextStyle(fontSize: 13, color: Colors.white),
+            ),
           ),
           SizedBox(width: 2.w),
           Expanded(
-            child: Text(text, style: TextStyle(fontSize: 14.5.sp, color: Colors.black87)),
+            child: Text(
+              text,
+              style: TextStyle(fontSize: 14.5.sp, color: Colors.black87),
+            ),
           ),
         ],
       ),
@@ -1438,7 +1704,8 @@ void _resetForTxnIdRetry() {
       _busy = false;
       _timeLeft = 120;
       _transactionId = 'TXN${DateTime.now().millisecondsSinceEpoch}';
-      _qrData = 'upi://pay?pa=${widget.upiId}'
+      _qrData =
+          'upi://pay?pa=${widget.upiId}'
           '&pn=${Uri.encodeComponent(widget.businessName)}'
           '&am=${widget.amount}'
           '&cu=INR'
@@ -1482,37 +1749,52 @@ void _resetForTxnIdRetry() {
                             left: 20,
                             child: Transform.rotate(
                               angle: 0.5,
-                              child: Icon(Icons.square_rounded,
-                                  color: const Color(0xFF2C3E86).withOpacity(0.85),
-                                  size: 10),
+                              child: Icon(
+                                Icons.square_rounded,
+                                color: const Color(
+                                  0xFF2C3E86,
+                                ).withOpacity(0.85),
+                                size: 10,
+                              ),
                             ),
                           ),
                           Positioned(
                             top: 2,
                             right: 26,
-                            child: Icon(Icons.auto_awesome,
-                                color: Colors.orange.withOpacity(0.9), size: 14),
+                            child: Icon(
+                              Icons.auto_awesome,
+                              color: Colors.orange.withOpacity(0.9),
+                              size: 14,
+                            ),
                           ),
                           Positioned(
                             top: 30,
                             right: 8,
-                            child: Icon(Icons.star_rounded,
-                                color: Colors.blue.withOpacity(0.8), size: 12),
+                            child: Icon(
+                              Icons.star_rounded,
+                              color: Colors.blue.withOpacity(0.8),
+                              size: 12,
+                            ),
                           ),
                           Positioned(
                             bottom: 20,
                             left: 16,
-                            child: Icon(Icons.star_rounded,
-                                color: Colors.teal.withOpacity(0.8), size: 11),
+                            child: Icon(
+                              Icons.star_rounded,
+                              color: Colors.teal.withOpacity(0.8),
+                              size: 11,
+                            ),
                           ),
                           Positioned(
                             bottom: 36,
                             left: 2,
                             child: Transform.rotate(
                               angle: 0.7,
-                              child: Icon(Icons.square_rounded,
-                                  color: const Color(0xFF2C3E86).withOpacity(0.7),
-                                  size: 8),
+                              child: Icon(
+                                Icons.square_rounded,
+                                color: const Color(0xFF2C3E86).withOpacity(0.7),
+                                size: 8,
+                              ),
                             ),
                           ),
                           Positioned(
@@ -1520,9 +1802,11 @@ void _resetForTxnIdRetry() {
                             right: 20,
                             child: Transform.rotate(
                               angle: 0.4,
-                              child: Icon(Icons.square_rounded,
-                                  color: Colors.deepPurple.withOpacity(0.75),
-                                  size: 9),
+                              child: Icon(
+                                Icons.square_rounded,
+                                color: Colors.deepPurple.withOpacity(0.75),
+                                size: 9,
+                              ),
                             ),
                           ),
                           Container(
@@ -1592,8 +1876,10 @@ void _resetForTxnIdRetry() {
                     // ---- Amount Paid card ----
                     Container(
                       margin: EdgeInsets.symmetric(horizontal: 8.w),
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 3.w,
+                        vertical: 1.h,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.grey.shade50,
                         borderRadius: BorderRadius.circular(14),
@@ -1609,14 +1895,18 @@ void _resetForTxnIdRetry() {
                               color: Color(0xFF2E7D32),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.currency_rupee,
-                                color: Colors.white, size: 18),
+                            child: const Icon(
+                              Icons.currency_rupee,
+                              color: Colors.white,
+                              size: 18,
+                            ),
                           ),
                           SizedBox(width: 3.w),
                           Container(
-                              width: 1.2,
-                              height: 30,
-                              color: Colors.grey.shade300),
+                            width: 1.2,
+                            height: 30,
+                            color: Colors.grey.shade300,
+                          ),
                           SizedBox(width: 3.w),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1631,13 +1921,13 @@ void _resetForTxnIdRetry() {
                                 ),
                               ),
                               Text(
-  '₹${widget.amount.toStringAsFixed(2)}',
-  style: TextStyle(
-    color: const Color(0xFF2E7D32),
-    fontSize: 17.sp,
-    fontWeight: FontWeight.bold,
-  ),
-),
+                                '₹${widget.amount.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  color: const Color(0xFF2E7D32),
+                                  fontSize: 17.sp,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ],
                           ),
                         ],
@@ -1668,8 +1958,11 @@ void _resetForTxnIdRetry() {
                                 color: Colors.white,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.check,
-                                  color: Color(0xFF2E7D32), size: 13),
+                              child: const Icon(
+                                Icons.check,
+                                color: Color(0xFF2E7D32),
+                                size: 13,
+                              ),
                             ),
                             SizedBox(width: 2.w),
                             Text(
@@ -1722,11 +2015,11 @@ void _resetForTxnIdRetry() {
               Container(
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.6.h),
-                // Rich, saturated blue gradient — no pale/whitish tone, matches
-                // the reference screenshot exactly.
+                // 🔗 UPDATED: warm orange gradient (was blue) to match Image 1's
+                // "Guruji Online" QR card look. Same diagonal direction as before.
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFF1B2C93), Color(0xFF2C58E0)],
+                    colors: [Color(0xFFFF8A00), Color(0xFFF4511E)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -1738,9 +2031,17 @@ void _resetForTxnIdRetry() {
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Container(width: 16, height: 1.2, color: Colors.white70),
+                        Container(
+                          width: 16,
+                          height: 1.2,
+                          color: Colors.white70,
+                        ),
                         const SizedBox(width: 8),
-                        const Icon(Icons.eco, color: Colors.greenAccent, size: 18),
+                        const Icon(
+                          Icons.eco,
+                          color: Colors.greenAccent,
+                          size: 18,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           widget.businessName,
@@ -1751,7 +2052,11 @@ void _resetForTxnIdRetry() {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Container(width: 16, height: 1.2, color: Colors.white70),
+                        Container(
+                          width: 16,
+                          height: 1.2,
+                          color: Colors.white70,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -1764,8 +2069,16 @@ void _resetForTxnIdRetry() {
                       key: _qrImageKey,
                       child: Container(
                         padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-                        child: QrImageView(data: _qrData, version: QrVersions.auto, size: 150, backgroundColor: Colors.white),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: QrImageView(
+                          data: _qrData,
+                          version: QrVersions.auto,
+                          size: 150,
+                          backgroundColor: Colors.white,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -1784,7 +2097,11 @@ void _resetForTxnIdRetry() {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const Icon(Icons.copy, color: Colors.white70, size: 15),
+                          const Icon(
+                            Icons.copy,
+                            color: Colors.white70,
+                            size: 15,
+                          ),
                         ],
                       ),
                     ),
@@ -1802,7 +2119,11 @@ void _resetForTxnIdRetry() {
                       color: Colors.white.withOpacity(0.18),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.download_rounded, color: Colors.white, size: 20),
+                    child: const Icon(
+                      Icons.download_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                   ),
                 ),
               ),
@@ -1814,15 +2135,27 @@ void _resetForTxnIdRetry() {
             padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.6.h),
             child: Row(
               children: [
-                const Icon(Icons.account_balance_wallet, color: Color(0xFF1E4FD6), size: 20),
+                const Icon(
+                  Icons.account_balance_wallet,
+                  color: Color(0xFF1E4FD6),
+                  size: 20,
+                ),
                 SizedBox(width: 2.w),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Amount to Add', style: TextStyle(fontSize: 12.5, color: Colors.grey[600])),
-                    Text('₹${_amountLabel}',
-                        style: const TextStyle(
-                            fontSize: 19, fontWeight: FontWeight.bold, color: Color(0xFF1E4FD6))),
+                    Text(
+                      'Amount to Add',
+                      style: TextStyle(fontSize: 12.5, color: Colors.grey[600]),
+                    ),
+                    Text(
+                      '₹${_amountLabel}',
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E4FD6),
+                      ),
+                    ),
                   ],
                 ),
                 const Spacer(),
@@ -1831,10 +2164,18 @@ void _resetForTxnIdRetry() {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Time Left', style: TextStyle(fontSize: 12.5, color: Colors.grey[600])),
-                    Text(_formatTime(_timeLeft),
-                        style: const TextStyle(
-                            fontSize: 19, fontWeight: FontWeight.bold, color: Color(0xFF1E4FD6))),
+                    Text(
+                      'Time Left',
+                      style: TextStyle(fontSize: 12.5, color: Colors.grey[600]),
+                    ),
+                    Text(
+                      _formatTime(_timeLeft),
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E4FD6),
+                      ),
+                    ),
                   ],
                 ),
                 SizedBox(width: 2.w),
@@ -1928,9 +2269,10 @@ void _resetForTxnIdRetry() {
         border: Border.all(color: Colors.grey.shade200),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2)),
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -1938,15 +2280,15 @@ void _resetForTxnIdRetry() {
         children: [
           Row(
             children: [
-              const Icon(Icons.description_outlined,
-                  color: Color(0xFF1E4FD6), size: 19),
+              const Icon(
+                Icons.description_outlined,
+                color: Color(0xFF1E4FD6),
+                size: 19,
+              ),
               SizedBox(width: 2.w),
               Text(
                 'Transaction ID (UTR / Reference No.)',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: Colors.grey[600],
-                ),
+                style: TextStyle(fontSize: 12.5, color: Colors.grey[600]),
               ),
             ],
           ),
@@ -1969,8 +2311,10 @@ void _resetForTxnIdRetry() {
                       fontWeight: FontWeight.w400,
                     ),
                     isDense: true,
-                    contentPadding:
-                        const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 12,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide(color: Colors.grey.shade300),
@@ -1981,7 +2325,10 @@ void _resetForTxnIdRetry() {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFF1E4FD6), width: 1.6),
+                      borderSide: const BorderSide(
+                        color: Color(0xFF1E4FD6),
+                        width: 1.6,
+                      ),
                     ),
                   ),
                 ),
@@ -1990,7 +2337,10 @@ void _resetForTxnIdRetry() {
               GestureDetector(
                 onTap: _pasteTransactionId,
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 4.w,
+                    vertical: 1.5.h,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF1E4FD6),
                     borderRadius: BorderRadius.circular(10),
@@ -2012,62 +2362,84 @@ void _resetForTxnIdRetry() {
     );
   }
 
-  // Hidden per request — keep for later use.
-  // Widget _buildGPayBanner() {
-  //   return GestureDetector(
-  //     onTap: () => _handleAppLaunch(
-  //         'Google Pay', 'com.google.android.apps.nbu.paisa.user'),
-  //     child: Container(
-  //       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.2.h),
-  //       decoration: BoxDecoration(
-  //         gradient: const LinearGradient(
-  //           colors: [Color(0xFF5E0000), Color(0xFF8E0000)],
-  //           begin: Alignment.centerLeft,
-  //           end: Alignment.centerRight,
-  //         ),
-  //         borderRadius: BorderRadius.circular(14),
-  //       ),
-  //       child: Row(
-  //         children: [
-  //           Container(
-  //             width: 40,
-  //             height: 40,
-  //             decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-  //             padding: const EdgeInsets.all(7),
-  //             child: Image.asset('assets/google_pay.jpeg', fit: BoxFit.contain),
-  //           ),
-  //           SizedBox(width: 3.w),
-  //           Expanded(
-  //             child: Column(
-  //               crossAxisAlignment: CrossAxisAlignment.start,
-  //               children: [
-  //                 const Text('Pay with Google Pay only',
-  //                     style: TextStyle(
-  //                         color: Colors.white,
-  //                         fontSize: 15.5,
-  //                         fontWeight: FontWeight.bold)),
-  //                 const Text('Direct pay using Google Pay',
-  //                     style: TextStyle(color: Colors.white70, fontSize: 12.5)),
-  //               ],
-  //             ),
-  //           ),
-  //           Container(
-  //             padding: const EdgeInsets.all(3),
-  //             decoration:
-  //                 BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white54)),
-  //             child: const Icon(Icons.chevron_right, color: Colors.white, size: 16),
-  //           ),
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
+  // 🔗 RESTORED: matches Image 1's maroon "Pay with Google Pay only" banner.
+  Widget _buildGPayBanner() {
+    return GestureDetector(
+      onTap:
+          () => _handleAppLaunch(
+            'Google Pay',
+            'com.google.android.apps.nbu.paisa.user',
+          ),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.2.h),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF5E0000), Color(0xFF8E0000)],
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+          ),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              padding: const EdgeInsets.all(7),
+              child: Image.asset('assets/google_pay.jpeg', fit: BoxFit.contain),
+            ),
+            SizedBox(width: 3.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Pay with Google Pay only',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const Text(
+                    'Direct pay using Google Pay',
+                    style: TextStyle(color: Colors.white70, fontSize: 12.5),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white54),
+              ),
+              child: const Icon(
+                Icons.chevron_right,
+                color: Colors.white,
+                size: 16,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   /// All four mini tiles now share the exact same border color/width
   /// (matches the screenshot — no more per-brand colored borders).
-  Widget _miniAppButton(String name, String package, String asset, {VoidCallback? onTap}) {
-  return GestureDetector(
-    onTap: onTap ?? () => _handleAppLaunch(name, package),
+  Widget _miniAppButton(
+    String name,
+    String package,
+    String asset, {
+    VoidCallback? onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap ?? () => _handleAppLaunch(name, package),
       child: Column(
         children: [
           Container(
@@ -2092,15 +2464,18 @@ void _resetForTxnIdRetry() {
             child: Image.asset(asset, fit: BoxFit.contain),
           ),
           const SizedBox(height: 4),
-          Text(name,
-              style: TextStyle(
-                  fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.grey[800])),
+          Text(
+            name,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: Colors.grey[800],
+            ),
+          ),
         ],
       ),
     );
   }
-
-  
 
   Widget _buildMoreAppsMini() {
     return GestureDetector(
@@ -2153,22 +2528,25 @@ void _resetForTxnIdRetry() {
   }
 
   Widget _buildMoreUpiAppsRow() {
-  return Row(
-    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-    children: [
-      _miniAppButton('PhonePe', 'com.phonepe.app', 'assets/phonepe.png'),
-      _miniAppButton(
-  'Google Pay',
-  'com.google.android.apps.nbu.paisa.user',
-  'assets/google_pay.jpeg',
-  onTap: () => _handleAppLaunch(
-      'Google Pay', 'com.google.android.apps.nbu.paisa.user'),
-),
-      _miniAppButton('Paytm', 'net.one97.paytm', 'assets/paytm.png'),
-      _buildMoreAppsMini(),
-    ],
-  );
-}
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        _miniAppButton('PhonePe', 'com.phonepe.app', 'assets/phonepe.png'),
+        _miniAppButton(
+          'Google Pay',
+          'com.google.android.apps.nbu.paisa.user',
+          'assets/google_pay.jpeg',
+          onTap:
+              () => _handleAppLaunch(
+                'Google Pay',
+                'com.google.android.apps.nbu.paisa.user',
+              ),
+        ),
+        _miniAppButton('Paytm', 'net.one97.paytm', 'assets/paytm.png'),
+        _buildMoreAppsMini(),
+      ],
+    );
+  }
 
   // Hidden per request — keep for later use.
   // Widget _buildHowToPayBox() {
@@ -2256,25 +2634,37 @@ void _resetForTxnIdRetry() {
             ),
           ],
         ),
-        child: _busy
-            ? const Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.4),
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
-                  SizedBox(width: 2.w),
-                  const Text(
-                    'Submit Payment Request',
-                    style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+        child:
+            _busy
+                ? const Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2.4,
+                    ),
                   ),
-                ],
-              ),
+                )
+                : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                    SizedBox(width: 2.w),
+                    const Text(
+                      'Submit Payment Request',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
       ),
     );
   }
@@ -2287,8 +2677,10 @@ void _resetForTxnIdRetry() {
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 0,
-        title: const Text('Payment',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        title: const Text(
+          'Payment',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
         actions: [
           Padding(
             padding: EdgeInsets.only(right: 3.w),
@@ -2296,14 +2688,17 @@ void _resetForTxnIdRetry() {
               children: [
                 const Icon(Icons.verified_user, color: Colors.green, size: 17),
                 const SizedBox(width: 4),
-                Text('Secure Payment',
-                    style: TextStyle(
-                        color: Colors.green[700],
-                        fontWeight: FontWeight.w600,
-                        fontSize: 11)),
+                Text(
+                  'Secure Payment',
+                  style: TextStyle(
+                    color: Colors.green[700],
+                    fontWeight: FontWeight.w600,
+                    fontSize: 11,
+                  ),
+                ),
               ],
             ),
-          )
+          ),
         ],
       ),
       // Scrollable now — content lays out at its natural size and scrolls
@@ -2319,8 +2714,8 @@ void _resetForTxnIdRetry() {
               SizedBox(height: 1.2.h),
               _buildTransactionIdField(), // 🔗 NEW field, placed exactly like image 1
               SizedBox(height: 1.2.h),
-              // _buildGPayBanner(),
-              // SizedBox(height: 1.1.h),
+              _buildGPayBanner(), // 🔗 RESTORED — matches Image 1
+              SizedBox(height: 1.6.h),
               _buildMoreUpiAppsRow(),
               SizedBox(height: 1.6.h),
               // _buildHowToPayBox(),
