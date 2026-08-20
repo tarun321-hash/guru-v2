@@ -270,7 +270,7 @@ class PaymentScreen extends StatefulWidget {
     required this.mobile,
     required this.amount,
     required this.upiId,
-    this.businessName = 'Guruji Online',
+    this.businessName = 'Sai Online',
     this.resumeRequestId,
   });
 

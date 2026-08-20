@@ -82,7 +82,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
               amount: amt,
               upiId: upiId,
               businessName:
-                  (_paySettings['business_name'] ?? 'Guruji Online').toString(),
+                  (_paySettings['business_name'] ?? 'sai online').toString(),
               resumeRequestId: pendingId,
             ),
       ),
@@ -157,7 +157,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
     }
 
     final businessName =
-        (_paySettings['business_name'] ?? 'Guruji Online').toString();
+        (_paySettings['business_name'] ?? 'Sai Online').toString();
 
     Navigator.push(
       context,
