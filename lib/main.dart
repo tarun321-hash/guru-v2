@@ -49,7 +49,7 @@ class MyApp extends StatelessWidget {
             dialogTheme: DialogThemeData(backgroundColor: Colors.white),
           ),
           debugShowCheckedModeBanner: false,
-          home: const SplashScreen(),
+          home: SplashScreen(),
         );
       },
     );

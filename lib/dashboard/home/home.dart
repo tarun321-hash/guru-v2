@@ -1084,48 +1084,37 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       leading: Builder(
         builder: (ctx) {
           return IconButton(
-            icon: const Icon(Icons.menu, color: Colors.white),
+            icon: Icon(Icons.menu, color: Colors.white, size: 10.w),
             onPressed: () => Scaffold.of(ctx).openDrawer(),
           );
         },
       ),
-      title: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'SAI ONLINE',
-              maxLines: 1,
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w900,
-                fontSize: 19.sp,
-                letterSpacing: 0.5,
-              ),
-            ),
+      title: Center(
+        child: Text(
+          'SAI ONLINE',
+          maxLines: 1,
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w900,
+            fontSize: 19.sp,
+            letterSpacing: 0.5,
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 60),
-            child: _diamondDivider(color: Colors.white70),
-          ),
-        ],
+        ),
       ),
       actions: [
         Padding(
           padding: const EdgeInsets.only(right: 14),
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 0.8.h),
+            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 0.9.h),
             decoration: BoxDecoration(
               border: Border.all(color: Colors.white),
               borderRadius: BorderRadius.circular(5),
             ),
             child:
                 _loadingBalance
-                    ? const SizedBox(
-                      width: 16,
-                      height: 16,
+                    ? SizedBox(
+                      width: 26.w,
+                      height: 26.h,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: Colors.deepOrange,
@@ -1137,7 +1126,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         Icon(
                           Icons.account_balance_wallet_rounded,
                           color: Colors.white,
-                          size: 16.sp,
+                          size: 20.sp,
                         ),
                         SizedBox(width: 1.2.w),
                         Text(
@@ -1145,7 +1134,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           style: TextStyle(
                             color: const Color.fromARGB(255, 241, 241, 243),
                             fontWeight: FontWeight.w800,
-                            fontSize: 13.sp,
+                            fontSize: 18.sp,
                           ),
                         ),
                       ],

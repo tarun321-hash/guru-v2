@@ -269,128 +269,158 @@ class _DoublePannaPageState extends State<DoublePannaPage> {
   }
 
   void showSuccessPopup() {
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (dialogContext) => Center(
-      child: Material(
-        color: Colors.transparent,
-        child: Container(
-          width: 68.w,
-          constraints: const BoxConstraints(maxWidth: 260),
-          padding: const EdgeInsets.all(4), // equal white frame on all 4 sides
-          decoration: BoxDecoration(
-            color: const Color(0xFF4CAF50),
-            borderRadius: BorderRadius.circular(26),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(height: 1.6.h),
-              // ---- Compact check icon (no decorative shapes) ----
-              Container(
-                width: 52,
-                height: 52,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    border: Border.all(color: const Color(0xFF4CAF50), width: 4.5),
-                ),
-                child: const Icon(Icons.check, color: Color(0xFF4CAF50), size: 28, weight: 900),
-                ),
-                SizedBox(height: 0.6.h),
-                Text('BID PLACED',
-                    style: TextStyle(
-                      color: const Color(0xFF0D2B4E),
-                      fontSize: 17.sp,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.5,
-                  )),
-                SizedBox(height: 0.2.h),
-                Text('Successfully!',
-                    style: TextStyle(
-                      color: const Color(0xFF4CAF50),
-                      fontSize: 18.sp,
-                    fontWeight: FontWeight.w600,
-                    fontStyle: FontStyle.italic,
-                  )),
-                SizedBox(height: 1.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(width: 8.w, height: 1, color: Colors.grey.shade300),
-                    SizedBox(width: 1.5.w),
-                    Transform.rotate(
-                      angle: 0.785,
-                      child: Container(width: 6, height: 6, color: const Color(0xFF4CAF50)),
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (dialogContext) => Center(
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                width: 68.w,
+                constraints: const BoxConstraints(maxWidth: 260),
+                padding: const EdgeInsets.all(
+                  4,
+                ), // equal white frame on all 4 sides
+                decoration: BoxDecoration(
+                  color: const Color(0xFF4CAF50),
+                  borderRadius: BorderRadius.circular(26),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
                     ),
-                    SizedBox(width: 1.5.w),
-                    Container(width: 8.w, height: 1, color: Colors.grey.shade300),
                   ],
                 ),
-                SizedBox(height: 0.7.h),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 5.w),
-                  child: Text(
-                    'Your bid has been placed successfully.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.black87,
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w500,
-                      height: 1.25,
-                    ),
+                child: Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(22),
                   ),
-                ),
-                SizedBox(height: 1.2.h),
-                // ---- Wavy green footer ----
-                Stack(
-                  alignment: Alignment.bottomCenter,
-                  clipBehavior: Clip.none,
-                  children: [
-                    ClipPath(
-                      clipper: _BidSuccessWaveClipper(),
-                      child: Container(
-                        width: double.infinity,
-                        height: 38,
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Color(0xFF43A047), Color(0xFF1B5E20)],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(height: 1.6.h),
+                      // ---- Compact check icon (no decorative shapes) ----
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white,
+                          border: Border.all(
+                            color: const Color(0xFF4CAF50),
+                            width: 4.5,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.check,
+                          color: Color(0xFF4CAF50),
+                          size: 28,
+                          weight: 900,
+                        ),
+                      ),
+                      SizedBox(height: 0.6.h),
+                      Text(
+                        'BID PLACED',
+                        style: TextStyle(
+                          color: const Color(0xFF0D2B4E),
+                          fontSize: 17.sp,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      SizedBox(height: 0.2.h),
+                      Text(
+                        'Successfully!',
+                        style: TextStyle(
+                          color: const Color(0xFF4CAF50),
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.w600,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                      SizedBox(height: 1.h),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 8.w,
+                            height: 1,
+                            color: Colors.grey.shade300,
+                          ),
+                          SizedBox(width: 1.5.w),
+                          Transform.rotate(
+                            angle: 0.785,
+                            child: Container(
+                              width: 6,
+                              height: 6,
+                              color: const Color(0xFF4CAF50),
+                            ),
+                          ),
+                          SizedBox(width: 1.5.w),
+                          Container(
+                            width: 8.w,
+                            height: 1,
+                            color: Colors.grey.shade300,
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 0.7.h),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 5.w),
+                        child: Text(
+                          'Your bid has been placed successfully.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.black87,
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w500,
+                            height: 1.25,
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                      SizedBox(height: 1.2.h),
+                      // ---- Wavy green footer ----
+                      Stack(
+                        alignment: Alignment.bottomCenter,
+                        clipBehavior: Clip.none,
+                        children: [
+                          ClipPath(
+                            clipper: _BidSuccessWaveClipper(),
+                            child: Container(
+                              width: double.infinity,
+                              height: 38,
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF43A047),
+                                    Color(0xFF1B5E20),
+                                  ],
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-    ),
-  );
-  // 🔗 NEW: auto-close the popup after 5 seconds
-  Future.delayed(const Duration(seconds: 2), () {
-    if (mounted && Navigator.of(context, rootNavigator: true).canPop()) {
-      Navigator.of(context, rootNavigator: true).pop();
-    }
-  });
-}
+    );
+    // 🔗 NEW: auto-close the popup after 5 seconds
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted && Navigator.of(context, rootNavigator: true).canPop()) {
+        Navigator.of(context, rootNavigator: true).pop();
+      }
+    });
+  }
 
   // void showSuccessPopup() {
   //   showDialog(
@@ -596,52 +626,88 @@ class _DoublePannaPageState extends State<DoublePannaPage> {
           widget.gameName,
           style: TextStyle(
             fontSize: 20.sp,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w800,
             color: Colors.white,
+            letterSpacing: 0.5,
           ),
         ),
+        centerTitle: true,
         backgroundColor: Colors.deepOrange,
         foregroundColor: Colors.white,
         leading: const BackButton(color: Colors.white),
+        elevation: 0,
       ),
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
-            // ─── HEADER ────────────────────────────────────────────────────
+            // ─── HEADER (Time Bazar style) ────────────────────────────────
             Container(
-              color: Colors.deepOrange,
+              color: Colors.white,
               padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 4.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
                     children: [
+                      // ---- Date pill ----
                       Expanded(
                         child: InkWell(
                           onTap: _pickDate,
+                          borderRadius: BorderRadius.circular(12),
                           child: Container(
-                            padding: EdgeInsets.symmetric(vertical: 1.5.h),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 1.3.h,
+                              horizontal: 3.w,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Colors.grey.shade300,
+                                width: 1.2,
+                              ),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
-                                  Icons.calendar_today,
+                                Icon(
+                                  Icons.calendar_today_rounded,
                                   color: Colors.deepOrange,
+                                  size: 20.sp,
                                 ),
                                 SizedBox(width: 2.w),
-                                Text(
-                                  DateFormat(
-                                    'dd/MM/yyyy',
-                                  ).format(_selectedDate),
-                                  style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.deepOrange,
+                                Flexible(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        DateFormat(
+                                          'dd/MM/yyyy',
+                                        ).format(_selectedDate),
+                                        style: TextStyle(
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.deepOrange,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      Text(
+                                        DateFormat(
+                                          'EEEE',
+                                        ).format(_selectedDate),
+                                        style: TextStyle(
+                                          fontSize: 15.5.sp,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.grey.shade600,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -649,74 +715,80 @@ class _DoublePannaPageState extends State<DoublePannaPage> {
                           ),
                         ),
                       ),
-                      SizedBox(width: 4.w),
+                      SizedBox(width: 3.w),
+                      // ---- Status pill ----
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 1.5.h),
+                          padding: EdgeInsets.symmetric(vertical: 1.3.h),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.grey.shade300,
+                              width: 1.2,
+                            ),
                           ),
                           child: Center(
-                            child: Text(
-                              _gameStatusDisplay,
-                              style: TextStyle(
-                                fontSize: 18.sp,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black,
-                              ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 10,
+                                  height: 12,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color:
+                                        _gameStatusDisplay == 'Open'
+                                            ? Colors.green
+                                            : Colors.red,
+                                  ),
+                                ),
+                                SizedBox(width: 1.5.w),
+                                Text(
+                                  _gameStatusDisplay,
+                                  style: TextStyle(
+                                    fontSize: 18.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 1.h),
+                  SizedBox(height: 1.5.h),
+                  // ---- Wallet balance card (light green, accent border) ----
                   Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: 4.w,
-                      vertical: 1.2.h,
+                      vertical: 1.3.h,
                     ),
                     decoration: BoxDecoration(
-                    color: const Color(0xFF1C1C1C), // black background like screenshot
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFF8BC34A),
-                      width: 2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.3),
-                        blurRadius: 6,
-                        offset: const Offset(0, 3),
+                      color: const Color(0xFFE8F5E9),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border(
+                        left: BorderSide(
+                          color: const Color(0xFF2E7D32),
+                          width: 4,
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
                     child: Row(
-  children: [
-    Container(
-      width: 44,
-      height: 44,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: const Color(0xFF8BC34A).withOpacity(0.6),
-          width: 1,
-        ),
-      ),
-      child: Image.asset(
-        'assets/wallet-icon.png',
-        fit: BoxFit.contain,
-      ),
-    ),
-    SizedBox(width: 3.w),
-                        ClipPath(
-                          clipper: _ChevronClipper(),
-                          child: Container(
-                            height: 5.h,
-                            width: 14,
-                            color: const Color(0xFF8BC34A),
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          padding: const EdgeInsets.all(6),
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                          ),
+                          child: Image.asset(
+                            'assets/wallet-icon.png',
+                            fit: BoxFit.contain,
                           ),
                         ),
                         SizedBox(width: 3.w),
@@ -724,35 +796,35 @@ class _DoublePannaPageState extends State<DoublePannaPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-  Text(
-    'Wallet',
-    style: TextStyle(
-      color: Colors.white,
-      fontSize: 17.sp,
-      fontWeight: FontWeight.w500,
-    ),
-  ),
-  SizedBox(height: 0.3.h),
-  Text(
-    '₹ ${_balance!.toStringAsFixed(2)}',
-    style: TextStyle(
-      color: Colors.white, // changed from Color(0xFF8BC34A) to white
-      fontSize: 20.sp,
-      fontWeight: FontWeight.bold,
-    ),
-  ),
-],
+                              Text(
+                                'Wallet Balance',
+                                style: TextStyle(
+                                  color: Colors.grey.shade700,
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              SizedBox(height: 0.3.h),
+                              Text(
+                                '₹ ${_balance!.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  color: const Color(0xFF2E7D32),
+                                  fontSize: 20.sp,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         Icon(
                           Icons.chevron_right,
-                          color: Colors.white,
+                          color: const Color(0xFF2E7D32),
                           size: 26.sp,
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(height: 1.h),
+                  SizedBox(height: 1.5.h),
                   Row(
                     children: [
                       Expanded(
@@ -772,10 +844,10 @@ class _DoublePannaPageState extends State<DoublePannaPage> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 0.5.h),
                 ],
               ),
             ),
+            // ─── /HEADER ───────────────────────────────────────────────────
 
             // ─── BID ENTRY ─────────────────────────────────────────────────
             Padding(
@@ -1157,7 +1229,6 @@ class _OpenCloseTimeCard extends StatelessWidget {
   }
 }
 
-
 class _ChevronClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
@@ -1179,8 +1250,10 @@ class _BidSuccessWaveClipper extends CustomClipper<Path> {
     final path = Path();
     path.lineTo(0, size.height * 0.85);
     path.quadraticBezierTo(
-      size.width * 0.5, -size.height * 0.55,
-      size.width, size.height * 0.85,
+      size.width * 0.5,
+      -size.height * 0.55,
+      size.width,
+      size.height * 0.85,
     );
     path.lineTo(size.width, size.height);
     path.lineTo(0, size.height);

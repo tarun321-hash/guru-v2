@@ -852,19 +852,19 @@ class LinksListScreenState extends State<LinksListScreen> {
                       ),
 
                       // ── Trailing tinted chevron button ──
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: accent.withOpacity(0.12),
-                        ),
-                        child: Icon(
-                          Icons.chevron_right,
-                          color: accent,
-                          size: 24,
-                        ),
-                      ),
+                      // Container(
+                      //   width: 38,
+                      //   height: 38,
+                      //   decoration: BoxDecoration(
+                      //     shape: BoxShape.circle,
+                      //     color: accent.withOpacity(0.12),
+                      //   ),
+                      //   child: Icon(
+                      //     Icons.chevron_right,
+                      //     color: accent,
+                      //     size: 24,
+                      //   ),
+                      // ),
                     ],
                   ),
                 ),

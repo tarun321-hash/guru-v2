@@ -463,10 +463,10 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
     final isClosed = isSessionGated && !sg.enabled;
     final Color accent = isClosed ? Colors.grey : _colorForIndex(index);
 
-    final double iconCircle = 78 * scale;
-    final double iconSize = 35 * scale;
-    final double fontSize = (15 * scale).clamp(10.5, 14).toDouble();
-    final double chevronSize = (34 * scale).clamp(24, 24).toDouble();
+    final double iconCircle = 98 * scale;
+    final double iconSize = 45 * scale;
+    final double fontSize = (17 * scale).clamp(10.5, 14).toDouble();
+    final double chevronSize = (44 * scale).clamp(14, 24).toDouble();
     final double underlineWidth = 34 * scale;
 
     return GestureDetector(
@@ -664,8 +664,8 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
                     child: Center(
                       child: Image.asset(
                         sg.imagePath,
-                        width: iconSize,
-                        height: iconSize,
+                        width: 30.w,
+                        height: 6.h,
                         color: Colors.white,
                       ),
                     ),
@@ -677,13 +677,22 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: fontSize.sp,
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.bold,
                       color: isClosed ? Colors.grey : const Color(0xFF1B1B3A),
                     ),
                   ),
                   SizedBox(height: (0.6 * scale).h),
-                  Container(width: underlineWidth, height: 3, color: accent),
+                  Row(
+                    children: [
+                      SizedBox(width: 8.w),
+                      Container(
+                        width: underlineWidth,
+                        height: 3,
+                        color: accent,
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
