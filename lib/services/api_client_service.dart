@@ -43,7 +43,7 @@ class ApiException implements Exception {
 class ApiClient {
   ApiClient._(); // no instances, static-only
 
-  static const String baseUrl = 'https://gurujionline.com';
+  static const String baseUrl = 'https://gurujionline.shop';
 
   static const Map<String, String> _defaultHeaders = {
     'Content-Type': 'application/json',

@@ -28,7 +28,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   static const String balanceFetchEndpoint = 'get_balance_api.php';
   static const String balanceAddEndpoint = 'add_wallet_api.php';
   static const String gamesSseUrl =
-      'https://gurujionline.com/games_sse.php'; // SSE stays raw — not a single request/response
+      'https://gurujionline.shop/games_sse.php'; // SSE stays raw — not a single request/response
   static const String appSettingsEndpoint = 'app_settings_api.php';
 
   DateTime? _lastFetchTime;

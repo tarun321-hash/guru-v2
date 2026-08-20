@@ -39,11 +39,11 @@
 // with WidgetsBindingObserver  {
  
 
-//   static const String gamesUrl   = 'https://gurujionline.com/games_api.php';
-//   static const String balanceFetchUrl = 'https://gurujionline.com/get_balance_api.php';
-//   static const String balanceAddUrl   = 'https://gurujionline.com/add_wallet_api.php';
-//   static const String gamesSseUrl = 'https://gurujionline.com/games_sse.php';
-//   static const String appSettingsUrl = 'https://gurujionline.com/app_settings_api.php'; // NEW
+//   static const String gamesUrl   = 'https://gurujionline.shop/games_api.php';
+//   static const String balanceFetchUrl = 'https://gurujionline.shop/get_balance_api.php';
+//   static const String balanceAddUrl   = 'https://gurujionline.shop/add_wallet_api.php';
+//   static const String gamesSseUrl = 'https://gurujionline.shop/games_sse.php';
+//   static const String appSettingsUrl = 'https://gurujionline.shop/app_settings_api.php'; // NEW
 //   DateTime? _lastFetchTime;
 // static const _cacheDuration = Duration(seconds: 30);
 // // Cache keys
@@ -92,7 +92,7 @@
 //     String fullChart = '';
     
 //     // Fetch How to Play
-//     final htpResp = await http.get(Uri.parse('https://gurujionline.com/how-to-play.php'));
+//     final htpResp = await http.get(Uri.parse('https://gurujionline.shop/how-to-play.php'));
 //     if (htpResp.statusCode == 200) {
 //       final json = jsonDecode(htpResp.body);
 //       if (json['status'] == true) {
@@ -102,7 +102,7 @@
 //     }
     
 //     // Fetch Full Chart
-//     final fcResp = await http.get(Uri.parse('https://gurujionline.com/full-chart.php'));
+//     final fcResp = await http.get(Uri.parse('https://gurujionline.shop/full-chart.php'));
 //     if (fcResp.statusCode == 200) {
 //       final json = jsonDecode(fcResp.body);
 //       if (json['status'] == true) {
@@ -935,7 +935,7 @@
 //                 builder: (_) => const LinksListScreen(
 //                   title: 'How to Play',
 //                   // Make sure this matches your uploaded API file name
-//                   apiUrl: 'https://gurujionline.com/get_how_to_play.php',
+//                   apiUrl: 'https://gurujionline.shop/get_how_to_play.php',
 //                   isFullChart: false,
 //                 ),
 //               ),
@@ -961,7 +961,7 @@
 //                 builder: (_) => const LinksListScreen(
 //                   title: 'Full Charts',
 //                   // Make sure this matches your uploaded API file name
-//                   apiUrl: 'https://gurujionline.com/get_full_charts.php',
+//                   apiUrl: 'https://gurujionline.shop/get_full_charts.php',
 //                   isFullChart: true, 
 //                 ),
 //               ),
