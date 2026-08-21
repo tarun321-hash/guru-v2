@@ -832,27 +832,38 @@ class _DoublePannaPageState extends State<DoublePannaPage> {
                     ],
                   ),
                   SizedBox(height: 1.5.h),
-                  // ---- Wallet balance card (light green, accent border) ----
                   Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: 4.w,
-                      vertical: 1.3.h,
+                      vertical: 1.4.h,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F5E9),
-                      borderRadius: BorderRadius.circular(12),
+                      color: const Color(0xFFE9F7EC),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border(
                         left: BorderSide(
                           color: const Color(0xFF2E7D32),
                           width: 4,
                         ),
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color.fromARGB(
+                            255,
+                            4,
+                            4,
+                            4,
+                          ).withOpacity(0.3),
+                          blurRadius: 14,
+                          offset: Offset(0, 0),
+                        ),
+                      ],
                     ),
                     child: Row(
                       children: [
                         Container(
-                          width: 42,
-                          height: 42,
+                          width: 44,
+                          height: 44,
                           padding: const EdgeInsets.all(6),
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
@@ -871,7 +882,7 @@ class _DoublePannaPageState extends State<DoublePannaPage> {
                               Text(
                                 'Wallet Balance',
                                 style: TextStyle(
-                                  color: Colors.grey.shade700,
+                                  color: Colors.black54,
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -890,12 +901,76 @@ class _DoublePannaPageState extends State<DoublePannaPage> {
                         ),
                         Icon(
                           Icons.chevron_right,
-                          color: const Color(0xFF2E7D32),
-                          size: 26.sp,
+                          color: Colors.black45,
+                          size: 24.sp,
                         ),
                       ],
                     ),
                   ),
+                  // ---- Wallet balance card (light green, accent border) ----
+                  // Container(
+                  //   padding: EdgeInsets.symmetric(
+                  //     horizontal: 4.w,
+                  //     vertical: 1.3.h,
+                  //   ),
+                  //   decoration: BoxDecoration(
+                  //     color: const Color(0xFFE8F5E9),
+                  //     borderRadius: BorderRadius.circular(12),
+                  //     border: Border(
+                  //       left: BorderSide(
+                  //         color: const Color(0xFF2E7D32),
+                  //         width: 4,
+                  //       ),
+                  //     ),
+                  //   ),
+                  //   child: Row(
+                  //     children: [
+                  //       Container(
+                  //         width: 42,
+                  //         height: 42,
+                  //         padding: const EdgeInsets.all(6),
+                  //         decoration: const BoxDecoration(
+                  //           shape: BoxShape.circle,
+                  //           color: Colors.white,
+                  //         ),
+                  //         child: Image.asset(
+                  //           'assets/wallet-icon.png',
+                  //           fit: BoxFit.contain,
+                  //         ),
+                  //       ),
+                  //       SizedBox(width: 3.w),
+                  //       Expanded(
+                  //         child: Column(
+                  //           crossAxisAlignment: CrossAxisAlignment.start,
+                  //           children: [
+                  //             Text(
+                  //               'Wallet Balance',
+                  //               style: TextStyle(
+                  //                 color: Colors.grey.shade700,
+                  //                 fontSize: 16.sp,
+                  //                 fontWeight: FontWeight.w500,
+                  //               ),
+                  //             ),
+                  //             SizedBox(height: 0.3.h),
+                  //             Text(
+                  //               '₹ ${_balance!.toStringAsFixed(2)}',
+                  //               style: TextStyle(
+                  //                 color: const Color(0xFF2E7D32),
+                  //                 fontSize: 20.sp,
+                  //                 fontWeight: FontWeight.bold,
+                  //               ),
+                  //             ),
+                  //           ],
+                  //         ),
+                  //       ),
+                  //       Icon(
+                  //         Icons.chevron_right,
+                  //         color: const Color(0xFF2E7D32),
+                  //         size: 26.sp,
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
                   SizedBox(height: 1.5.h),
                   Row(
                     children: [

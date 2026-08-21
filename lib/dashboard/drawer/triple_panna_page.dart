@@ -848,27 +848,39 @@ class _TriplePannaPageState extends State<TriplePannaPage> {
                   Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: 4.w,
-                      vertical: 1.3.h,
+                      vertical: 1.4.h,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F5E9),
-                      borderRadius: BorderRadius.circular(12),
+                      color: const Color(0xFFE9F7EC),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border(
                         left: BorderSide(
                           color: const Color(0xFF2E7D32),
                           width: 4,
                         ),
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color.fromARGB(
+                            255,
+                            4,
+                            4,
+                            4,
+                          ).withOpacity(0.3),
+                          blurRadius: 14,
+                          offset: Offset(0, 0),
+                        ),
+                      ],
                     ),
                     child: Row(
                       children: [
                         Container(
-                          width: 42,
-                          height: 42,
+                          width: 44,
+                          height: 44,
                           padding: const EdgeInsets.all(6),
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Color.fromARGB(255, 207, 255, 210),
+                            color: Colors.white,
                           ),
                           child: Image.asset(
                             'assets/wallet-icon.png',
@@ -883,7 +895,7 @@ class _TriplePannaPageState extends State<TriplePannaPage> {
                               Text(
                                 'Wallet Balance',
                                 style: TextStyle(
-                                  color: Colors.grey.shade700,
+                                  color: Colors.black54,
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -902,8 +914,8 @@ class _TriplePannaPageState extends State<TriplePannaPage> {
                         ),
                         Icon(
                           Icons.chevron_right,
-                          color: const Color(0xFF2E7D32),
-                          size: 26.sp,
+                          color: Colors.black45,
+                          size: 24.sp,
                         ),
                       ],
                     ),

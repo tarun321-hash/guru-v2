@@ -662,231 +662,6 @@ class _FullSangamPageState extends State<FullSangamPage> {
       }
     });
   }
-  // void showSuccessPopup() {
-  //   showDialog(
-  //     context: context,
-  //     barrierDismissible: false,
-  //     builder:
-  //         (dialogContext) => Center(
-  //           child: Material(
-  //             color: Colors.transparent,
-  //             child: Container(
-  //               width: 78.w,
-  //               constraints: const BoxConstraints(maxWidth: 300),
-  //               padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
-  //               decoration: BoxDecoration(
-  //                 color: Colors.white,
-  //                 borderRadius: BorderRadius.circular(28),
-  //                 boxShadow: [
-  //                   BoxShadow(
-  //                     color: Colors.black.withOpacity(0.18),
-  //                     blurRadius: 24,
-  //                     offset: const Offset(0, 10),
-  //                   ),
-  //                 ],
-  //               ),
-  //               child: Column(
-  //                 mainAxisSize: MainAxisSize.min,
-  //                 children: [
-  //                   // ---- Check icon with halo ring + scattered sparkles ----
-  //                   SizedBox(
-  //                     width: 140,
-  //                     height: 130,
-  //                     child: Stack(
-  //                       alignment: Alignment.center,
-  //                       children: [
-  //                         Positioned(
-  //                           top: 14,
-  //                           left: 8,
-  //                           child: Icon(
-  //                             Icons.auto_awesome,
-  //                             color: const Color(0xFF1E4FD6),
-  //                             size: 20,
-  //                           ),
-  //                         ),
-  //                         Positioned(
-  //                           top: 6,
-  //                           right: 24,
-  //                           child: Container(
-  //                             width: 7,
-  //                             height: 7,
-  //                             decoration: const BoxDecoration(
-  //                               shape: BoxShape.circle,
-  //                               color: Color(0xFF1E4FD6),
-  //                             ),
-  //                           ),
-  //                         ),
-  //                         Positioned(
-  //                           top: 52,
-  //                           right: 4,
-  //                           child: Icon(
-  //                             Icons.auto_awesome,
-  //                             color: const Color(0xFF1E4FD6),
-  //                             size: 16,
-  //                           ),
-  //                         ),
-  //                         Positioned(
-  //                           bottom: 26,
-  //                           left: 16,
-  //                           child: Container(
-  //                             width: 6,
-  //                             height: 6,
-  //                             decoration: const BoxDecoration(
-  //                               shape: BoxShape.circle,
-  //                               color: Color(0xFF1E4FD6),
-  //                             ),
-  //                           ),
-  //                         ),
-  //                         Positioned(
-  //                           bottom: 10,
-  //                           right: 18,
-  //                           child: Container(
-  //                             width: 10,
-  //                             height: 10,
-  //                             decoration: BoxDecoration(
-  //                               shape: BoxShape.circle,
-  //                               border: Border.all(
-  //                                 color: const Color(0xFF1E4FD6),
-  //                                 width: 1.4,
-  //                               ),
-  //                             ),
-  //                           ),
-  //                         ),
-  //                         // soft halo behind the circle
-  //                         Container(
-  //                           width: 104,
-  //                           height: 104,
-  //                           decoration: BoxDecoration(
-  //                             shape: BoxShape.circle,
-  //                             color: const Color(0xFF1E4FD6).withOpacity(0.07),
-  //                           ),
-  //                         ),
-  //                         // main navy check circle
-  //                         Container(
-  //                           width: 82,
-  //                           height: 82,
-  //                           decoration: BoxDecoration(
-  //                             shape: BoxShape.circle,
-  //                             gradient: const LinearGradient(
-  //                               colors: [Color(0xFF13245E), Color(0xFF1E3A8A)],
-  //                               begin: Alignment.topLeft,
-  //                               end: Alignment.bottomRight,
-  //                             ),
-  //                             boxShadow: [
-  //                               BoxShadow(
-  //                                 color: const Color(
-  //                                   0xFF1E3A8A,
-  //                                 ).withOpacity(0.4),
-  //                                 blurRadius: 16,
-  //                                 offset: const Offset(0, 6),
-  //                               ),
-  //                             ],
-  //                           ),
-  //                           child: const Icon(
-  //                             Icons.check,
-  //                             color: Colors.white,
-  //                             size: 40,
-  //                             weight: 900,
-  //                           ),
-  //                         ),
-  //                       ],
-  //                     ),
-  //                   ),
-  //                   SizedBox(height: 0.6.h),
-  //                   Text(
-  //                     'Bid Placed!',
-  //                     style: TextStyle(
-  //                       color: const Color(0xFF0D2B4E),
-  //                       fontSize: 24.sp,
-  //                       fontWeight: FontWeight.w800,
-  //                     ),
-  //                   ),
-  //                   SizedBox(height: 1.4.h),
-  //                   Row(
-  //                     mainAxisAlignment: MainAxisAlignment.center,
-  //                     children: [
-  //                       Container(
-  //                         width: 10.w,
-  //                         height: 1.4,
-  //                         color: const Color(0xFF1E4FD6).withOpacity(0.35),
-  //                       ),
-  //                       SizedBox(width: 2.w),
-  //                       Transform.rotate(
-  //                         angle: 0.785,
-  //                         child: Container(
-  //                           width: 8,
-  //                           height: 8,
-  //                           color: const Color(0xFF1E4FD6),
-  //                         ),
-  //                       ),
-  //                       SizedBox(width: 2.w),
-  //                       Container(
-  //                         width: 10.w,
-  //                         height: 1.4,
-  //                         color: const Color(0xFF1E4FD6).withOpacity(0.35),
-  //                       ),
-  //                     ],
-  //                   ),
-  //                   SizedBox(height: 1.4.h),
-  //                   Text(
-  //                     'Your bid has been placed successfully.',
-  //                     textAlign: TextAlign.center,
-  //                     style: TextStyle(
-  //                       color: Colors.black87,
-  //                       fontSize: 13.5.sp,
-  //                       fontWeight: FontWeight.w500,
-  //                       height: 1.3,
-  //                     ),
-  //                   ),
-  //                   SizedBox(height: 2.2.h),
-  //                   // ---- "Good Luck" pill (display only — dialog still
-  //                   // auto-closes on its own timer, same as before) ----
-  //                   Container(
-  //                     width: double.infinity,
-  //                     padding: EdgeInsets.symmetric(vertical: 1.6.h),
-  //                     decoration: BoxDecoration(
-  //                       gradient: const LinearGradient(
-  //                         colors: [Color(0xFF13245E), Color(0xFF1E3A8A)],
-  //                         begin: Alignment.centerLeft,
-  //                         end: Alignment.centerRight,
-  //                       ),
-  //                       borderRadius: BorderRadius.circular(30),
-  //                       boxShadow: [
-  //                         BoxShadow(
-  //                           color: const Color(0xFF1E3A8A).withOpacity(0.35),
-  //                           blurRadius: 12,
-  //                           offset: const Offset(0, 5),
-  //                         ),
-  //                       ],
-  //                     ),
-  //                     child: Row(
-  //                       mainAxisAlignment: MainAxisAlignment.center,
-  //                       children: [
-  //                         Text(
-  //                           'Good Luck ',
-  //                           style: TextStyle(
-  //                             color: Colors.white,
-  //                             fontSize: 16.5.sp,
-  //                             fontWeight: FontWeight.bold,
-  //                           ),
-  //                         ),
-  //                         const Text('🍀', style: TextStyle(fontSize: 18)),
-  //                       ],
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //             ),
-  //           ),
-  //         ),
-  //   );
-  //   // 🔗 unchanged: auto-close the popup after 2 seconds
-  //   Future.delayed(const Duration(seconds: 2), () {
-  //     if (mounted && Navigator.of(context, rootNavigator: true).canPop()) {
-  //       Navigator.of(context, rootNavigator: true).pop();
-  //     }
-  //   });
-  // }
 
   void _showApiErrorSnack(ApiException e) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -1399,34 +1174,40 @@ class _FullSangamPageState extends State<FullSangamPage> {
               ),
 
               SizedBox(height: 1.6.h),
-
-              // ---- Wallet Balance ----
               Container(
+                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.4.h),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEAF7EE),
-                  borderRadius: BorderRadius.circular(16),
+                  color: const Color(0xFFE9F7EC),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border(
                     left: BorderSide(color: const Color(0xFF2E7D32), width: 4),
                   ),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color.fromARGB(
+                        255,
+                        4,
+                        4,
+                        4,
+                      ).withOpacity(0.3),
+                      blurRadius: 14,
+                      offset: Offset(0, 0),
+                    ),
+                  ],
                 ),
                 child: Row(
                   children: [
                     Container(
-                      width: 46,
-                      height: 46,
-                      alignment: Alignment.center,
+                      width: 44,
+                      height: 44,
+                      padding: const EdgeInsets.all(6),
                       decoration: const BoxDecoration(
-                        color: Colors.white,
                         shape: BoxShape.circle,
+                        color: Colors.white,
                       ),
-                      child: const Icon(
-                        Icons.account_balance_wallet_rounded,
-                        color: Color(0xFF2E7D32),
-                        size: 24,
+                      child: Image.asset(
+                        'assets/wallet-icon.png',
+                        fit: BoxFit.contain,
                       ),
                     ),
                     SizedBox(width: 3.w),
@@ -1437,26 +1218,27 @@ class _FullSangamPageState extends State<FullSangamPage> {
                           Text(
                             'Wallet Balance',
                             style: TextStyle(
+                              color: Colors.black54,
                               fontSize: 16.sp,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black87,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                           SizedBox(height: 0.3.h),
                           Text(
                             '₹ ${_balance!.toStringAsFixed(2)}',
                             style: TextStyle(
-                              fontSize: 19.8.sp,
-                              fontWeight: FontWeight.w900,
                               color: const Color(0xFF2E7D32),
+                              fontSize: 20.sp,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.chevron_right_rounded,
-                      color: Color(0xFF2E7D32),
+                    Icon(
+                      Icons.chevron_right,
+                      color: Colors.black45,
+                      size: 24.sp,
                     ),
                   ],
                 ),
@@ -1487,42 +1269,45 @@ class _FullSangamPageState extends State<FullSangamPage> {
 
               SizedBox(height: 2.2.h),
 
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Text(
-                      'OPEN PANA',
-                      style: TextStyle(
-                        color: Colors.grey[600],
-                        fontSize: 15.5.sp,
-                        fontWeight: FontWeight.bold,
+              Padding(
+                padding: EdgeInsets.only(left: 20),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: Text(
+                        'OPEN PANA',
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 15.5.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    flex: 3,
-                    child: Text(
-                      'CLOSE PANA',
-                      style: TextStyle(
-                        color: Colors.grey[600],
-                        fontSize: 15.5.sp,
-                        fontWeight: FontWeight.bold,
+                    Expanded(
+                      flex: 3,
+                      child: Text(
+                        'CLOSE PANA',
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 15.5.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    flex: 3,
-                    child: Text(
-                      'AMOUNT',
-                      style: TextStyle(
-                        color: Colors.grey[600],
-                        fontSize: 15.5.sp,
-                        fontWeight: FontWeight.bold,
+                    Expanded(
+                      flex: 3,
+                      child: Text(
+                        'AMOUNT',
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 15.5.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               SizedBox(height: 1.h),
 
@@ -1788,16 +1573,7 @@ class _OpenCloseTimeCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: color, width: 2),
-            ),
-            child: Icon(Icons.access_time_rounded, color: color, size: 20),
-          ),
+          Icon(Icons.access_time_rounded, color: color, size: 40),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

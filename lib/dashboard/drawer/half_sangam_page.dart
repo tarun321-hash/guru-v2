@@ -1216,33 +1216,40 @@ class _HalfSangamPageState extends State<HalfSangamPage> {
 
               SizedBox(height: 1.6.h),
 
-              // ---- Wallet Balance ----
               Container(
+                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.4.h),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEAF7EE),
-                  borderRadius: BorderRadius.circular(16),
+                  color: const Color(0xFFE9F7EC),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border(
                     left: BorderSide(color: const Color(0xFF2E7D32), width: 4),
                   ),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color.fromARGB(
+                        255,
+                        4,
+                        4,
+                        4,
+                      ).withOpacity(0.3),
+                      blurRadius: 14,
+                      offset: Offset(0, 0),
+                    ),
+                  ],
                 ),
                 child: Row(
                   children: [
                     Container(
-                      width: 46,
-                      height: 46,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
+                      width: 44,
+                      height: 44,
+                      padding: const EdgeInsets.all(6),
+                      decoration: const BoxDecoration(
                         shape: BoxShape.circle,
+                        color: Colors.white,
                       ),
-                      child: const Icon(
-                        Icons.account_balance_wallet_rounded,
-                        color: Color(0xFF2E7D32),
-                        size: 24,
+                      child: Image.asset(
+                        'assets/wallet-icon.png',
+                        fit: BoxFit.contain,
                       ),
                     ),
                     SizedBox(width: 3.w),
@@ -1253,26 +1260,27 @@ class _HalfSangamPageState extends State<HalfSangamPage> {
                           Text(
                             'Wallet Balance',
                             style: TextStyle(
+                              color: Colors.black54,
                               fontSize: 16.sp,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black87,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                           SizedBox(height: 0.3.h),
                           Text(
                             '₹ ${_balance!.toStringAsFixed(2)}',
                             style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w900,
                               color: const Color(0xFF2E7D32),
+                              fontSize: 20.sp,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.chevron_right_rounded,
-                      color: Color(0xFF2E7D32),
+                    Icon(
+                      Icons.chevron_right,
+                      color: Colors.black45,
+                      size: 24.sp,
                     ),
                   ],
                 ),
@@ -1399,7 +1407,6 @@ class _HalfSangamPageState extends State<HalfSangamPage> {
                   // spacing: .w,
                   children: [
                     Expanded(
-                      flex: 4,
                       child: Text(
                         _isOpenTab ? 'OPEN PANA' : 'OPEN DIGIT',
                         style: TextStyle(
@@ -1409,23 +1416,18 @@ class _HalfSangamPageState extends State<HalfSangamPage> {
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: EdgeInsets.only(left: 5.w),
-                      child: Expanded(
-                        flex: 4,
-                        child: Text(
-                          _isOpenTab ? 'CLOSE DIGIT' : 'CLOSE PANA',
-                          style: TextStyle(
-                            color: Colors.grey[600],
-                            fontSize: 15.5.sp,
-                            fontWeight: FontWeight.bold,
-                          ),
+                    Expanded(
+                      child: Text(
+                        _isOpenTab ? 'CLOSE DIGIT' : 'CLOSE PANA',
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 15.5.sp,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
-                    SizedBox(width: 5.5.h),
+
                     Expanded(
-                      flex: 4,
                       child: Text(
                         'AMOUNT',
                         style: TextStyle(
@@ -1438,7 +1440,7 @@ class _HalfSangamPageState extends State<HalfSangamPage> {
                   ],
                 ),
               ),
-              SizedBox(height: 2.h),
+              SizedBox(height: 1.h),
 
               // --- 10 ROWS OF INPUTS with AUTO FOCUS (numbered badge style) ---
               ListView.separated(
@@ -1699,16 +1701,7 @@ class _OpenCloseTimeCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: color, width: 2),
-            ),
-            child: Icon(Icons.access_time_rounded, color: color, size: 20),
-          ),
+          Icon(Icons.access_time_rounded, color: color, size: 40),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

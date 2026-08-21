@@ -842,6 +842,18 @@ class _JodiPanelPageState extends State<JodiPanelPage> {
                           width: 4,
                         ),
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color.fromARGB(
+                            255,
+                            4,
+                            4,
+                            4,
+                          ).withOpacity(0.3),
+                          blurRadius: 14,
+                          offset: Offset(0, 0),
+                        ),
+                      ],
                     ),
                     child: Row(
                       children: [
@@ -867,7 +879,7 @@ class _JodiPanelPageState extends State<JodiPanelPage> {
                                 'Wallet Balance',
                                 style: TextStyle(
                                   color: Colors.black54,
-                                  fontSize: 13.sp,
+                                  fontSize: 16.sp,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),

@@ -1224,9 +1224,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: colors.last.withOpacity(0.3),
+              color: colors.last.withOpacity(0.8),
               blurRadius: 8,
-              offset: const Offset(0, 3),
+              offset: const Offset(0, 0),
             ),
           ],
         ),

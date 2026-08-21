@@ -547,11 +547,14 @@ class _JodiDigitPageState extends State<JodiDigitPage> {
               style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w400),
               decoration: InputDecoration(
                 hintText: 'Jodi',
-                hintStyle: TextStyle(fontSize: 17.sp, color: Colors.grey),
+                hintStyle: TextStyle(
+                  fontSize: 17.sp,
+                  color: const Color.fromARGB(255, 0, 0, 0),
+                ),
                 counterText: "",
                 isDense: true,
                 filled: true,
-                fillColor: color.withOpacity(0.06),
+                fillColor: Colors.grey.shade50,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -577,7 +580,10 @@ class _JodiDigitPageState extends State<JodiDigitPage> {
               style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w400),
               decoration: InputDecoration(
                 hintText: 'Enter Amount',
-                hintStyle: TextStyle(fontSize: 17.sp, color: Colors.grey),
+                hintStyle: TextStyle(
+                  fontSize: 17.sp,
+                  color: const Color.fromARGB(255, 0, 0, 0),
+                ),
                 isDense: true,
                 filled: true,
                 fillColor: Colors.grey.shade50,
@@ -844,6 +850,18 @@ class _JodiDigitPageState extends State<JodiDigitPage> {
                           width: 4,
                         ),
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color.fromARGB(
+                            255,
+                            4,
+                            4,
+                            4,
+                          ).withOpacity(0.3),
+                          blurRadius: 14,
+                          offset: Offset(0, 0),
+                        ),
+                      ],
                     ),
                     child: Row(
                       children: [
@@ -869,7 +887,7 @@ class _JodiDigitPageState extends State<JodiDigitPage> {
                                 'Wallet Balance',
                                 style: TextStyle(
                                   color: Colors.black54,
-                                  fontSize: 13.sp,
+                                  fontSize: 16.sp,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -1178,7 +1196,7 @@ class _OpenCloseTimeCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.access_time_rounded, color: color, size: 26),
+          Icon(Icons.access_time_rounded, color: color, size: 40),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -1189,7 +1207,7 @@ class _OpenCloseTimeCard extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: color,
-                    fontSize: 13.sp,
+                    fontSize: 16.sp,
                     fontWeight: FontWeight.w600,
                   ),
                   maxLines: 1,
@@ -1200,7 +1218,7 @@ class _OpenCloseTimeCard extends StatelessWidget {
                   time,
                   style: TextStyle(
                     color: Colors.black,
-                    fontSize: 15.sp,
+                    fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
                   ),
                   maxLines: 1,

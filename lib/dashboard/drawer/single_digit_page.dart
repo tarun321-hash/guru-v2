@@ -854,26 +854,37 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
               ),
               SizedBox(height: 1.6.h),
 
-              // ── Wallet Balance card ──
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.6.h),
+                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.4.h),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF8F0),
-                  borderRadius: BorderRadius.circular(16),
+                  color: const Color(0xFFE9F7EC),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border(
-                    left: BorderSide(color: Colors.green.shade600, width: 5),
+                    left: BorderSide(color: const Color(0xFF2E7D32), width: 4),
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color.fromARGB(
+                        255,
+                        4,
+                        4,
+                        4,
+                      ).withOpacity(0.3),
+                      blurRadius: 14,
+                      offset: Offset(0, 0),
+                    ),
+                  ],
                 ),
                 child: Row(
                   children: [
                     Container(
-                      width: 52,
-                      height: 52,
+                      width: 44,
+                      height: 44,
+                      padding: const EdgeInsets.all(6),
                       decoration: const BoxDecoration(
-                        color: Color.fromARGB(255, 209, 250, 210),
                         shape: BoxShape.circle,
+                        color: Colors.white,
                       ),
-                      padding: const EdgeInsets.all(8),
                       child: Image.asset(
                         'assets/wallet-icon.png',
                         fit: BoxFit.contain,
@@ -883,22 +894,21 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             'Wallet Balance',
                             style: TextStyle(
-                              color: Colors.black87,
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
+                              color: Colors.black54,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                           SizedBox(height: 0.3.h),
                           Text(
                             '₹ ${_balance!.toStringAsFixed(2)}',
                             style: TextStyle(
-                              color: Colors.green.shade700,
-                              fontSize: 19.sp,
+                              color: const Color(0xFF2E7D32),
+                              fontSize: 20.sp,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -906,9 +916,9 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
                       ),
                     ),
                     Icon(
-                      Icons.chevron_right_rounded,
-                      color: Colors.green.shade600,
-                      size: 26.sp,
+                      Icons.chevron_right,
+                      color: Colors.black45,
+                      size: 24.sp,
                     ),
                   ],
                 ),
@@ -1040,20 +1050,20 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
                                 borderRadius: BorderRadius.circular(10),
                                 borderSide: BorderSide(color: accent),
                               ),
-                              suffixIcon: Padding(
-                                padding: const EdgeInsets.all(8),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: accent.withOpacity(0.12),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Icon(
-                                    Icons.currency_rupee_rounded,
-                                    color: accent,
-                                    size: 18,
-                                  ),
-                                ),
-                              ),
+                              // suffixIcon: Padding(
+                              //   padding: const EdgeInsets.all(8),
+                              //   child: Container(
+                              //     decoration: BoxDecoration(
+                              //       color: accent.withOpacity(0.12),
+                              //       borderRadius: BorderRadius.circular(8),
+                              //     ),
+                              //     child: Icon(
+                              //       Icons.currency_rupee_rounded,
+                              //       color: accent,
+                              //       size: 18,
+                              //     ),
+                              //   ),
+                              // ),
                               suffixIconConstraints: const BoxConstraints(
                                 minWidth: 40,
                                 minHeight: 40,

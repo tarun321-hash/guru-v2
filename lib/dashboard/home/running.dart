@@ -195,17 +195,22 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Color(0xFF5B0502),
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.06),
+                    color: const Color.fromARGB(
+                      255,
+                      255,
+                      70,
+                      70,
+                    ).withOpacity(0.06),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
                 ],
               ),
-              child: const Icon(Icons.arrow_back, color: Color(0xFF5B0502)),
+              child: Icon(Icons.arrow_back, color: Colors.white),
             ),
           ),
           Expanded(
@@ -329,49 +334,21 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
       );
     }
 
-    // ✅ UI ONLY: 2-column grid, sized so at least 8 cards (4 rows) fit on screen
     const int crossAxisCount = 2;
-    const int minVisibleRows = 4; // guarantees >= 8 cards visible at once
-    final double hPad = 8.w + 3.w; // matches GridView horizontal padding below
-    final double crossSpacing = 4.5.w;
-    final double mainSpacing = 2.h;
+    const double childAspectRatio = 1;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final int totalRows = (_options.length / crossAxisCount).ceil();
-        final int rowsToFit =
-            totalRows < minVisibleRows ? totalRows : minVisibleRows;
-
-        final double availableWidth = constraints.maxWidth - hPad;
-        final double cellWidth =
-            (availableWidth - crossSpacing * (crossAxisCount - 1)) /
-            crossAxisCount;
-
-        final double availableHeight = constraints.maxHeight;
-        final double cellHeight =
-            (availableHeight - mainSpacing * (rowsToFit - 1)) / rowsToFit;
-
-        final double aspectRatio = (cellWidth / cellHeight).clamp(0.55, 1.1);
-        // Shrinks icon/font/spacing together when cards get compact.
-        final double scale = (cellHeight / 165).clamp(0.62, 1.0);
-
-        return GridView.builder(
-          padding: EdgeInsets.fromLTRB(4.w, 0.h, 3.w, 2.h),
-          physics:
-              totalRows <= minVisibleRows
-                  ? const NeverScrollableScrollPhysics()
-                  : const AlwaysScrollableScrollPhysics(),
-          itemCount: _options.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            crossAxisSpacing: crossSpacing,
-            mainAxisSpacing: mainSpacing,
-            childAspectRatio: aspectRatio,
-          ),
-          itemBuilder: (context, index) {
-            return _buildOption(_options[index], index, scale);
-          },
-        );
+    return GridView.builder(
+      padding: EdgeInsets.fromLTRB(4.w, 0.7.h, 3.w, 2.h),
+      physics: const AlwaysScrollableScrollPhysics(),
+      itemCount: _options.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        crossAxisSpacing: 3.5.w,
+        mainAxisSpacing: 2.h,
+        childAspectRatio: childAspectRatio,
+      ),
+      itemBuilder: (context, index) {
+        return _buildOption(_options[index], index);
       },
     );
   }
@@ -452,9 +429,9 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
 
   // ✅ UI ONLY: card layout — colored left border, gradient circular icon,
   // bold label with underline accent, trailing chevron. Tap logic unchanged.
-  // `scale` (0.62–1.0) shrinks icon/font/spacing together so cards fit the
-  // available grid height without overflowing.
-  Widget _buildOption(SubGame sg, int index, double scale) {
+  // Sizing is now fixed (no per-screen scale factor) so cards look the same
+  // everywhere.
+  Widget _buildOption(SubGame sg, int index) {
     final isSessionGated =
         sg.label == 'Jodi Digit' ||
         sg.label == 'Full Sangam' ||
@@ -463,11 +440,9 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
     final isClosed = isSessionGated && !sg.enabled;
     final Color accent = isClosed ? Colors.grey : _colorForIndex(index);
 
-    final double iconCircle = 98 * scale;
-    final double iconSize = 45 * scale;
-    final double fontSize = (17 * scale).clamp(10.5, 14).toDouble();
-    final double chevronSize = (44 * scale).clamp(14, 24).toDouble();
-    final double underlineWidth = 34 * scale;
+    const double iconCircle = 90;
+    const double chevronSize = 22;
+    const double underlineWidth = 32;
 
     return GestureDetector(
       onTap: () {
@@ -619,21 +594,18 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
           border: Border(left: BorderSide(color: accent, width: 4)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withOpacity(0.3),
               blurRadius: 10,
-              offset: const Offset(0, 4),
+              offset: const Offset(0, 0),
             ),
           ],
         ),
-        padding: EdgeInsets.symmetric(
-          horizontal: 3.w,
-          vertical: (2.2 * scale).h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 2.2.h),
         child: Stack(
           children: [
             Positioned(
               right: 0,
-              top: 0,
+              top: 2,
               bottom: 0,
               child: Center(
                 child: Icon(
@@ -670,7 +642,7 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
                       ),
                     ),
                   ),
-                  SizedBox(height: (1.4 * scale).h),
+                  SizedBox(height: 1.4.h),
                   Text(
                     sg.label,
                     textAlign: TextAlign.center,
@@ -682,7 +654,7 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
                       color: isClosed ? Colors.grey : const Color(0xFF1B1B3A),
                     ),
                   ),
-                  SizedBox(height: (0.6 * scale).h),
+                  SizedBox(height: 0.6.h),
                   Row(
                     children: [
                       SizedBox(width: 8.w),
