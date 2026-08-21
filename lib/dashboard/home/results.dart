@@ -941,10 +941,19 @@ class _ResultsPageState extends State<ResultsPage> {
                           ],
                         ),
                       ),
-                      // const Spacer(),
-                      Padding(
-                        padding: EdgeInsets.only(left: 15.w),
-                        child: Expanded(
+                      // ✅ FIX: Expanded must be a direct child of Row/Flex.
+                      // Previously it was nested inside Padding
+                      // (Padding -> Expanded), which threw:
+                      // "Incorrect use of ParentDataWidget... Expanded wants
+                      // to apply FlexParentData but ancestor is Padding".
+                      // That assertion is silently swallowed in release
+                      // builds and blanks the whole page's render output on
+                      // physical devices. Swapped nesting order below —
+                      // Expanded is now the direct Row child, Padding moved
+                      // inside it. No visual/behavioral change otherwise.
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(left: 15.w),
                           child: Container(
                             padding: EdgeInsets.symmetric(
                               horizontal: 10,

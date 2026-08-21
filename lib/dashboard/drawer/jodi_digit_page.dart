@@ -595,19 +595,19 @@ class _JodiDigitPageState extends State<JodiDigitPage> {
                   minWidth: 34,
                   minHeight: 30,
                 ),
-                prefixIcon: Padding(
-                  padding: const EdgeInsets.only(left: 6, right: 4),
-                  child: Container(
-                    width: 22,
-                    height: 22,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: color.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Icon(Icons.currency_rupee, size: 13, color: color),
-                  ),
-                ),
+                // prefixIcon: Padding(
+                //   padding: const EdgeInsets.only(left: 6, right: 4),
+                //   child: Container(
+                //     width: 22,
+                //     height: 22,
+                //     alignment: Alignment.center,
+                //     decoration: BoxDecoration(
+                //       color: color.withOpacity(0.12),
+                //       borderRadius: BorderRadius.circular(6),
+                //     ),
+                //     child: Icon(Icons.currency_rupee, size: 13, color: color),
+                //   ),
+                // ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide(color: Colors.grey.shade300),

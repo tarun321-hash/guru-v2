@@ -1006,7 +1006,7 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
                           'Single Digit',
                           style: TextStyle(
                             fontSize: 17.sp,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w400,
                             color: Colors.black87,
                           ),
                         ),
@@ -1026,8 +1026,8 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
                               hintText: 'Enter Amount',
                               hintStyle: TextStyle(
                                 fontSize: 17.sp,
-                                color: Colors.grey.shade500,
-                                fontWeight: FontWeight.w900,
+                                color: const Color.fromARGB(255, 123, 122, 122),
+                                fontWeight: FontWeight.w400,
                               ),
                               isDense: true,
                               contentPadding: const EdgeInsets.symmetric(
