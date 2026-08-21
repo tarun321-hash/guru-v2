@@ -159,7 +159,7 @@ class _AppDrawerState extends State<AppDrawer> {
                       title.toUpperCase(),
                       style: TextStyle(
                         color: _DrawerColors.titleText,
-                        fontSize: 15.sp,
+                        fontSize: 16.5.sp,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.2,
                       ),

@@ -1107,7 +1107,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 0.9.h),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.white),
+              color: Colors.white,
+              border: Border.all(
+                color: const Color.fromARGB(255, 12, 12, 12),
+                strokeAlign: BorderSide.strokeAlignCenter,
+              ),
               borderRadius: BorderRadius.circular(5),
             ),
             child:
@@ -1125,14 +1129,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       children: [
                         Icon(
                           Icons.account_balance_wallet_rounded,
-                          color: Colors.white,
+                          color: const Color.fromARGB(255, 8, 8, 8),
                           size: 20.sp,
                         ),
                         SizedBox(width: 1.2.w),
                         Text(
                           _balance.toStringAsFixed(1),
                           style: TextStyle(
-                            color: const Color.fromARGB(255, 241, 241, 243),
+                            color: const Color.fromARGB(255, 0, 0, 0),
                             fontWeight: FontWeight.w800,
                             fontSize: 18.sp,
                           ),
@@ -1500,20 +1504,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 22,
-                height: 22,
+                width: 25,
+                height: 25,
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 13, color: colors.last),
+                child: Icon(icon, size: 20, color: colors.last),
               ),
               SizedBox(height: 0.4.h),
               Text(
                 label,
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 12.5.sp,
+                  fontSize: 14.5.sp,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.3,
                 ),

@@ -238,7 +238,11 @@ class _ResultsPageState extends State<ResultsPage> {
     if (seconds <= 0) return;
     _pollTimer = Timer.periodic(Duration(seconds: seconds), (_) {
       if (!mounted || _fetching) return;
-      setState(() => _futureResults = _fetchResults());
+      // FIX: block body so the closure returns void, not the Future
+      // produced by the `_futureResults = _fetchResults()` assignment.
+      setState(() {
+        _futureResults = _fetchResults();
+      });
     });
   }
 
@@ -422,7 +426,11 @@ class _ResultsPageState extends State<ResultsPage> {
   }
 
   void _retryResults() {
-    setState(() => _futureResults = _fetchResults());
+    // FIX: block body so the closure returns void, not the Future
+    // produced by the `_futureResults = _fetchResults()` assignment.
+    setState(() {
+      _futureResults = _fetchResults();
+    });
   }
 
   Color _badgeColor(String tag) {
@@ -592,7 +600,11 @@ class _ResultsPageState extends State<ResultsPage> {
         color: Colors.deepOrange,
         onRefresh: () async {
           final f = _fetchResults();
-          setState(() => _futureResults = f);
+          // FIX: block body so the closure returns void, not the Future
+          // assigned to _futureResults.
+          setState(() {
+            _futureResults = f;
+          });
           try {
             await f;
           } catch (_) {
@@ -915,7 +927,7 @@ class _ResultsPageState extends State<ResultsPage> {
                             Icon(
                               Icons.sync,
                               color: Colors.green.shade600,
-                              size: 13,
+                              size: 14,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -929,41 +941,44 @@ class _ResultsPageState extends State<ResultsPage> {
                           ],
                         ),
                       ),
-                      const Spacer(),
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: statusBg,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  color: statusFg,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  resultLine,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
+                      // const Spacer(),
+                      Padding(
+                        padding: EdgeInsets.only(left: 15.w),
+                        child: Expanded(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 1.2.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: statusBg,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
                                     color: statusFg,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12.sp,
+                                    shape: BoxShape.circle,
                                   ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    resultLine,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: statusFg,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16.sp,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

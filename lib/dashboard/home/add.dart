@@ -4,7 +4,6 @@ import 'package:sizer/sizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// 🔗 Adjust this import path if your payment.dart lives in a different folder
 import 'package:guru/dashboard/home/payment.dart';
 
 class AddWalletScreen extends StatefulWidget {
@@ -16,20 +15,16 @@ class AddWalletScreen extends StatefulWidget {
 }
 
 class _AddWalletScreenState extends State<AddWalletScreen> {
-  // Endpoints (relative — ApiClient owns the base URL, headers, and retries)
   static const _balanceEndpoint = 'add_wallet_api.php';
   static const _detailsEndpoint = 'get_payment_details_api.php';
   static const _blockCheckEndpoint = 'check_block_status.php'; // 🔗 NEW
 
-  // 🎨 Theme colors (matches the maroon "Add Fund" design)
   static const Color _maroonDark = Color(0xFF4A0404);
   static const Color _maroonLight = Color(0xFF9E0A0A);
   static const Color _screenBg = Color(0xFFFBF4EE);
   static const Color _quickAmountBg = Color(0xFFF4D999); // cream/gold card bg
   static const Color _quickAmountBorder = Color(0xFFE9C371);
-  static const Color _walletIconBg = Color(
-    0xFFF6A623,
-  ); // gold wallet icon square
+  static const Color _walletIconBg = Color(0xFFF6A623);
 
   // State
   int selectedAmount = 0;
@@ -41,7 +36,6 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
 
   String _depositVideoUrl = '';
 
-  // ✅ Quick-amount cards, 2 per row (matches screenshot order)
   static const List<int> _quickAmounts = [
     200,
     500,
@@ -132,11 +126,9 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
   void _toast(String msg) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 
-  // ✅ Validates the amount then navigates to the dedicated payment page
   Future<void> _continueToPayment() async {
-    // 🔗 NEW: check admin block status before any other validation
     final blocked = await _checkDepositBlocked();
-    if (blocked) return; // modal already shown inside _checkDepositBlocked
+    if (blocked) return;
 
     final amt = double.tryParse(_amountController.text.trim());
 
@@ -611,7 +603,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                       'Watch step-by-step guide',
                       style: TextStyle(
                         color: Colors.grey[600],
-                        fontSize: 12.5.sp,
+                        fontSize: 14.5.sp,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -760,9 +752,9 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
       itemCount: _quickAmounts.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 2.6,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: 2.9,
       ),
       itemBuilder: (context, index) => _buildAmountCard(_quickAmounts[index]),
     );
@@ -789,8 +781,8 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
         ),
         child: Text(
           '$amt',
-          style: const TextStyle(
-            fontSize: 19,
+          style: TextStyle(
+            fontSize: 19.sp,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
           ),
@@ -909,7 +901,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // if (_depositVideoUrl.isNotEmpty) _buildDepositVideoBanner(),
+                    if (_depositVideoUrl.isNotEmpty) _buildDepositVideoBanner(),
                     _buildWalletBalanceCard(),
                     const SizedBox(height: 22),
                     _buildAmountInput(),

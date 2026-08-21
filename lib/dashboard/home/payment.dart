@@ -2363,72 +2363,72 @@ class _PaymentScreenState extends State<PaymentScreen>
   }
 
   // 🔗 RESTORED: matches Image 1's maroon "Pay with Google Pay only" banner.
-  Widget _buildGPayBanner() {
-    return GestureDetector(
-      onTap:
-          () => _handleAppLaunch(
-            'Google Pay',
-            'com.google.android.apps.nbu.paisa.user',
-          ),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.2.h),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF5E0000), Color(0xFF8E0000)],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-              ),
-              padding: const EdgeInsets.all(7),
-              child: Image.asset('assets/google_pay.jpeg', fit: BoxFit.contain),
-            ),
-            SizedBox(width: 3.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Pay with Google Pay only',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Text(
-                    'Direct pay using Google Pay',
-                    style: TextStyle(color: Colors.white70, fontSize: 12.5),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white54),
-              ),
-              child: const Icon(
-                Icons.chevron_right,
-                color: Colors.white,
-                size: 16,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // Widget _buildGPayBanner() {
+  //   return GestureDetector(
+  //     onTap:
+  //         () => _handleAppLaunch(
+  //           'Google Pay',
+  //           'com.google.android.apps.nbu.paisa.user',
+  //         ),
+  //     child: Container(
+  //       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.2.h),
+  //       decoration: BoxDecoration(
+  //         gradient: const LinearGradient(
+  //           colors: [Color(0xFF5E0000), Color(0xFF8E0000)],
+  //           begin: Alignment.centerLeft,
+  //           end: Alignment.centerRight,
+  //         ),
+  //         borderRadius: BorderRadius.circular(14),
+  //       ),
+  //       child: Row(
+  //         children: [
+  //           Container(
+  //             width: 40,
+  //             height: 40,
+  //             decoration: const BoxDecoration(
+  //               color: Colors.white,
+  //               shape: BoxShape.circle,
+  //             ),
+  //             padding: const EdgeInsets.all(7),
+  //             child: Image.asset('assets/google_pay.jpeg', fit: BoxFit.contain),
+  //           ),
+  //           SizedBox(width: 3.w),
+  //           Expanded(
+  //             child: Column(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               children: [
+  //                 const Text(
+  //                   'Pay with Google Pay only',
+  //                   style: TextStyle(
+  //                     color: Colors.white,
+  //                     fontSize: 15.5,
+  //                     fontWeight: FontWeight.bold,
+  //                   ),
+  //                 ),
+  //                 const Text(
+  //                   'Direct pay using Google Pay',
+  //                   style: TextStyle(color: Colors.white70, fontSize: 12.5),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //           Container(
+  //             padding: const EdgeInsets.all(3),
+  //             decoration: BoxDecoration(
+  //               shape: BoxShape.circle,
+  //               border: Border.all(color: Colors.white54),
+  //             ),
+  //             child: const Icon(
+  //               Icons.chevron_right,
+  //               color: Colors.white,
+  //               size: 16,
+  //             ),
+  //           ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   /// All four mini tiles now share the exact same border color/width
   /// (matches the screenshot — no more per-brand colored borders).
@@ -2714,7 +2714,7 @@ class _PaymentScreenState extends State<PaymentScreen>
               SizedBox(height: 1.2.h),
               _buildTransactionIdField(), // 🔗 NEW field, placed exactly like image 1
               SizedBox(height: 1.2.h),
-              _buildGPayBanner(), // 🔗 RESTORED — matches Image 1
+              // _buildGPayBanner(), // 🔗 RESTORED — matches Image 1
               SizedBox(height: 1.6.h),
               _buildMoreUpiAppsRow(),
               SizedBox(height: 1.6.h),

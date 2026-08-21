@@ -518,24 +518,24 @@ class _JodiDigitPageState extends State<JodiDigitPage> {
       ),
       child: Row(
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Text(
-              (index + 1).toString().padLeft(2, '0'),
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 12.sp,
-              ),
-            ),
-          ),
-          SizedBox(width: 2.5.w),
+          // Container(
+          //   width: 34,
+          //   height: 34,
+          //   alignment: Alignment.center,
+          //   decoration: BoxDecoration(
+          //     color: color,
+          //     borderRadius: BorderRadius.circular(9),
+          //   ),
+          //   child: Text(
+          //     (index + 1).toString().padLeft(1, '0'),
+          //     style: TextStyle(
+          //       color: Colors.white,
+          //       fontWeight: FontWeight.bold,
+          //       fontSize: 12.sp,
+          //     ),
+          //   ),
+          // ),
+          // SizedBox(width: 2.5.w),
           Expanded(
             flex: 4,
             child: TextField(
@@ -544,10 +544,10 @@ class _JodiDigitPageState extends State<JodiDigitPage> {
               maxLength: 2, // Limit to 2 digits for Jodi
               textAlign: TextAlign.center,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w400),
               decoration: InputDecoration(
                 hintText: 'Jodi',
-                hintStyle: TextStyle(fontSize: 14.sp, color: Colors.grey),
+                hintStyle: TextStyle(fontSize: 17.sp, color: Colors.grey),
                 counterText: "",
                 isDense: true,
                 filled: true,
@@ -574,10 +574,10 @@ class _JodiDigitPageState extends State<JodiDigitPage> {
             child: TextField(
               controller: _amtCtrls[index],
               keyboardType: TextInputType.number,
-              style: TextStyle(fontSize: 16.sp),
+              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w400),
               decoration: InputDecoration(
                 hintText: 'Enter Amount',
-                hintStyle: TextStyle(fontSize: 14.sp, color: Colors.grey),
+                hintStyle: TextStyle(fontSize: 17.sp, color: Colors.grey),
                 isDense: true,
                 filled: true,
                 fillColor: Colors.grey.shade50,

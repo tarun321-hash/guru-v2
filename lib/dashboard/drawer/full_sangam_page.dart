@@ -967,8 +967,8 @@ class _FullSangamPageState extends State<FullSangamPage> {
   Widget _numberBadge(int index) {
     final color = _rowColor(index);
     return Container(
-      width: 40,
-      height: 40,
+      width: 30,
+      height: 30,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: color,
@@ -999,14 +999,14 @@ class _FullSangamPageState extends State<FullSangamPage> {
     return InputDecoration(
       hintText: hint,
       hintStyle: TextStyle(
-        fontSize: 13.sp,
+        fontSize: 16.sp,
         color: Colors.grey.shade500,
         overflow: TextOverflow.ellipsis,
       ),
       hintMaxLines: 1,
       counterText: "",
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
       filled: true,
       fillColor: Colors.grey.shade50,
       border: OutlineInputBorder(
@@ -1062,7 +1062,7 @@ class _FullSangamPageState extends State<FullSangamPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _numberBadge(index),
+          // _numberBadge(index),
           // SizedBox(width: 2.5.w),
           Container(width: 1, height: 34, color: Colors.grey.shade200),
           // SizedBox(width: 1.5.w),
@@ -1071,7 +1071,7 @@ class _FullSangamPageState extends State<FullSangamPage> {
               children: [
                 // Open Pana Input
                 Expanded(
-                  flex: 3,
+                  // flex: 2,
                   child: TextField(
                     controller: _openCtrls[index],
                     focusNode: _openNodes[index],
@@ -1098,7 +1098,7 @@ class _FullSangamPageState extends State<FullSangamPage> {
 
                 // Close Pana Input
                 Expanded(
-                  flex: 3,
+                  // flex: 2,
                   child: TextField(
                     controller: _closeCtrls[index],
                     focusNode: _closeNodes[index],
@@ -1125,7 +1125,7 @@ class _FullSangamPageState extends State<FullSangamPage> {
 
                 // Amount Input
                 Expanded(
-                  flex: 4,
+                  // flex: 1,
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.grey.shade50,
@@ -1136,20 +1136,20 @@ class _FullSangamPageState extends State<FullSangamPage> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _amountRupeeChip(color),
+                        // _amountRupeeChip(color),
                         Expanded(
                           child: TextField(
                             controller: _amtCtrls[index],
                             focusNode: _amtNodes[index],
                             keyboardType: TextInputType.number,
                             style: TextStyle(
-                              fontSize: 15.sp,
+                              fontSize: 17.sp,
                               fontWeight: FontWeight.w600,
                             ),
                             decoration: InputDecoration(
                               hintText: 'Amount',
                               hintStyle: TextStyle(
-                                fontSize: 13.sp,
+                                fontSize: 16.sp,
                                 color: Colors.grey.shade500,
                               ),
                               isDense: true,

@@ -816,7 +816,7 @@ class _HalfSangamPageState extends State<HalfSangamPage> {
     return InputDecoration(
       hintText: hint,
       hintStyle: TextStyle(
-        fontSize: 13.sp,
+        fontSize: 17.sp,
         color: Colors.grey.shade500,
         overflow: TextOverflow.ellipsis,
       ),
@@ -879,10 +879,8 @@ class _HalfSangamPageState extends State<HalfSangamPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _numberBadge(index),
-          SizedBox(width: 2.5.w),
-          Container(width: 1, height: 30, color: Colors.grey.shade200),
-          SizedBox(width: 2.5.w),
+          // _numberBadge(index),
+          // SizedBox(width: 2.5.w),
           Expanded(
             child: Row(
               children: [
@@ -944,31 +942,32 @@ class _HalfSangamPageState extends State<HalfSangamPage> {
 
                 // Amount Field
                 Expanded(
-                  flex: 4,
+                  flex: 3,
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.grey.shade50,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: color.withOpacity(0.35)),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    // padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _amountRupeeChip(color),
+                        // _amountRupeeChip(color),
+                        SizedBox(width: 2.h),
                         Expanded(
                           child: TextField(
                             controller: _amtCtrls[index],
                             focusNode: _amtNodes[index],
                             keyboardType: TextInputType.number,
                             style: TextStyle(
-                              fontSize: 15.sp,
+                              fontSize: 17.sp,
                               fontWeight: FontWeight.w600,
                             ),
                             decoration: InputDecoration(
                               hintText: 'Amount',
                               hintStyle: TextStyle(
-                                fontSize: 13.sp,
+                                fontSize: 17.sp,
                                 color: Colors.grey.shade500,
                               ),
                               isDense: true,
@@ -1394,12 +1393,13 @@ class _HalfSangamPageState extends State<HalfSangamPage> {
               SizedBox(height: 1.6.h),
 
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 15.0),
+                padding: EdgeInsets.only(left: 5.w),
                 child: Row(
-                  spacing: 5.w,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // spacing: .w,
                   children: [
                     Expanded(
-                      flex: 3,
+                      flex: 4,
                       child: Text(
                         _isOpenTab ? 'OPEN PANA' : 'OPEN DIGIT',
                         style: TextStyle(
@@ -1409,17 +1409,21 @@ class _HalfSangamPageState extends State<HalfSangamPage> {
                         ),
                       ),
                     ),
-                    Expanded(
-                      flex: 3,
-                      child: Text(
-                        _isOpenTab ? 'CLOSE DIGIT' : 'CLOSE PANA',
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 15.5.sp,
-                          fontWeight: FontWeight.bold,
+                    Padding(
+                      padding: EdgeInsets.only(left: 5.w),
+                      child: Expanded(
+                        flex: 4,
+                        child: Text(
+                          _isOpenTab ? 'CLOSE DIGIT' : 'CLOSE PANA',
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 15.5.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
+                    SizedBox(width: 5.5.h),
                     Expanded(
                       flex: 4,
                       child: Text(
@@ -1434,7 +1438,7 @@ class _HalfSangamPageState extends State<HalfSangamPage> {
                   ],
                 ),
               ),
-              SizedBox(height: 1.h),
+              SizedBox(height: 2.h),
 
               // --- 10 ROWS OF INPUTS with AUTO FOCUS (numbered badge style) ---
               ListView.separated(

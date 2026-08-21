@@ -218,7 +218,7 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: const Color(0xFF5B0502),
-                    fontSize: 22.sp,
+                    fontSize: 19.sp,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.5,
                   ),

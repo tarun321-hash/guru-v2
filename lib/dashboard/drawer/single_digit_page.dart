@@ -961,8 +961,8 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
                         // TextEditingController — only the styling
                         // changed) ──
                         Container(
-                          width: 46,
-                          height: 46,
+                          width: 36,
+                          height: 36,
                           decoration: BoxDecoration(
                             color: accent,
                             borderRadius: BorderRadius.circular(12),
@@ -975,15 +975,15 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
                             textAlign: TextAlign.center,
                             cursorColor: Colors.white,
                             style: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w700,
                               color: Colors.white,
                             ),
                             decoration: InputDecoration(
                               counterText: '',
                               isDense: true,
                               border: InputBorder.none,
-                              hintText: (index + 1).toString().padLeft(2, '0'),
+                              hintText: (index + 1).toString().padLeft(1, '0'),
                               hintStyle: const TextStyle(
                                 color: Colors.white70,
                                 fontWeight: FontWeight.w800,
@@ -992,10 +992,10 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
                           ),
                         ),
                         SizedBox(width: 3.w),
-                        const Text(
+                        Text(
                           'Single Digit',
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 17.sp,
                             fontWeight: FontWeight.bold,
                             color: Colors.black87,
                           ),
@@ -1011,12 +1011,13 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
                           child: TextField(
                             controller: _amountCtrls[index],
                             keyboardType: TextInputType.number,
-                            style: TextStyle(fontSize: 16.sp),
+                            style: TextStyle(fontSize: 18.sp),
                             decoration: InputDecoration(
                               hintText: 'Enter Amount',
                               hintStyle: TextStyle(
-                                fontSize: 14.sp,
+                                fontSize: 17.sp,
                                 color: Colors.grey.shade500,
+                                fontWeight: FontWeight.w900,
                               ),
                               isDense: true,
                               contentPadding: const EdgeInsets.symmetric(
