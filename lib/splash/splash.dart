@@ -49,7 +49,7 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
               child: ClipOval(
                 child: Image.asset(
-                  'assets/splash_logo1.png', // Ensure this is in pubspec.yaml
+                  'assets/logo_guruji.png', // matches pubspec.yaml
                   fit: BoxFit.cover,
                 ),
               ),

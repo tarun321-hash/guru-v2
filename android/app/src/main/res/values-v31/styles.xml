@@ -5,7 +5,11 @@
 
         <item name="android:windowSplashScreenBackground">#000000</item>
 
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo3</item>
+        <!-- ✅ ADDED: this is what actually shows your logo on
+             Android 12+ native splash screen. Without it, Android
+             falls back to the launcher icon, which renders as a
+             plain square — that's the bug you're seeing. -->
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo2</item>
 
         <item name="android:windowSplashScreenIconBackgroundColor">#000000</item>
     </style>

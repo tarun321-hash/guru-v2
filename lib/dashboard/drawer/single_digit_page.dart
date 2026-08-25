@@ -1,6 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:guru/services/api_client_service.dart';
 import 'package:intl/intl.dart';
-import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 class SingleDigitPage extends StatefulWidget {
@@ -34,6 +34,19 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
 
   DateTime _selectedDate = DateTime.now();
   String _session = '';
+
+  // ✅ UI ONLY: accent color cycled per row — colors the digit-entry chip
+  // and the ₹ suffix badge, matching the reference design.
+  static const List<Color> _rowColors = [
+    Color(0xFFFF7A00), // orange
+    Color(0xFF7B1FA2), // purple
+    Color(0xFF1E88E5), // blue
+    Color(0xFF2E7D32), // green
+    Color(0xFFE91E63), // pink
+    Color(0xFF00ACC1), // teal
+  ];
+
+  Color _rowColor(int i) => _rowColors[i % _rowColors.length];
 
   DateTime _parseTime(String s) {
     try {
@@ -135,22 +148,15 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
   void _addBidsToList() {
     int addedCount = 0;
     for (int i = 0; i < 10; i++) {
-      String dText = _digitCtrls[i].text.trim();
       String aText = _amountCtrls[i].text.trim();
 
-      if (dText.isNotEmpty && aText.isNotEmpty) {
-        int? digit = int.tryParse(dText);
+      if (aText.isNotEmpty) {
         int? amount = int.tryParse(aText);
 
-        if (digit != null &&
-            amount != null &&
-            digit >= 0 &&
-            digit <= 9 &&
-            amount >= 10) {
+        if (amount != null && amount >= 10) {
           setState(() {
-            _addedBids.add({'digit': digit, 'amount': amount});
+            _addedBids.add({'digit': i, 'amount': amount});
           });
-          _digitCtrls[i].clear();
           _amountCtrls[i].clear();
           addedCount++;
         }
@@ -160,7 +166,7 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
     if (addedCount == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter valid digit (0-9) and amount (>=10)'),
+          content: Text('Please enter a valid amount (minimum ₹10)'),
         ),
       );
     } else {
@@ -169,128 +175,384 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
   }
 
   void showSuccessPopup() {
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (dialogContext) => Center(
-      child: Material(
-        color: Colors.transparent,
-        child: Container(
-          width: 68.w,
-          constraints: const BoxConstraints(maxWidth: 260),
-          padding: const EdgeInsets.all(4), // equal white frame on all 4 sides
-          decoration: BoxDecoration(
-            color: const Color(0xFF4CAF50),
-            borderRadius: BorderRadius.circular(26),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(height: 1.6.h),
-              // ---- Compact check icon (no decorative shapes) ----
-              Container(
-                width: 52,
-                height: 52,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    border: Border.all(color: const Color(0xFF4CAF50), width: 4.5),
-                ),
-                child: const Icon(Icons.check, color: Color(0xFF4CAF50), size: 28, weight: 900),
-                ),
-                SizedBox(height: 0.6.h),
-                Text('BID PLACED',
-                    style: TextStyle(
-                      color: const Color(0xFF0D2B4E),
-                      fontSize: 17.sp,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.5,
-                  )),
-                SizedBox(height: 0.2.h),
-                Text('Successfully!',
-                    style: TextStyle(
-                      color: const Color(0xFF4CAF50),
-                      fontSize: 18.sp,
-                    fontWeight: FontWeight.w600,
-                    fontStyle: FontStyle.italic,
-                  )),
-                SizedBox(height: 1.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(width: 8.w, height: 1, color: Colors.grey.shade300),
-                    SizedBox(width: 1.5.w),
-                    Transform.rotate(
-                      angle: 0.785,
-                      child: Container(width: 6, height: 6, color: const Color(0xFF4CAF50)),
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (dialogContext) => Center(
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                width: 78.w,
+                constraints: const BoxConstraints(maxWidth: 300),
+                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.18),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
                     ),
-                    SizedBox(width: 1.5.w),
-                    Container(width: 8.w, height: 1, color: Colors.grey.shade300),
                   ],
                 ),
-                SizedBox(height: 0.7.h),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 5.w),
-                  child: Text(
-                    'Your bid has been placed successfully.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.black87,
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w500,
-                      height: 1.25,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 1.2.h),
-                // ---- Wavy green footer ----
-                Stack(
-                  alignment: Alignment.bottomCenter,
-                  clipBehavior: Clip.none,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    ClipPath(
-                      clipper: _BidSuccessWaveClipper(),
-                      child: Container(
-                        width: double.infinity,
-                        height: 38,
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Color(0xFF43A047), Color(0xFF1B5E20)],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
+                    // ---- Check icon with halo ring + scattered sparkles ----
+                    SizedBox(
+                      width: 140,
+                      height: 130,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Positioned(
+                            top: 14,
+                            left: 8,
+                            child: Icon(
+                              Icons.auto_awesome,
+                              color: const Color(0xFF1E4FD6),
+                              size: 20,
+                            ),
+                          ),
+                          Positioned(
+                            top: 6,
+                            right: 24,
+                            child: Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xFF1E4FD6),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 52,
+                            right: 4,
+                            child: Icon(
+                              Icons.auto_awesome,
+                              color: const Color(0xFF1E4FD6),
+                              size: 16,
+                            ),
+                          ),
+                          Positioned(
+                            bottom: 26,
+                            left: 16,
+                            child: Container(
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xFF1E4FD6),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            bottom: 10,
+                            right: 18,
+                            child: Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0xFF1E4FD6),
+                                  width: 1.4,
+                                ),
+                              ),
+                            ),
+                          ),
+                          // soft halo behind the circle
+                          Container(
+                            width: 104,
+                            height: 104,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFF1E4FD6).withOpacity(0.07),
+                            ),
+                          ),
+                          // main navy check circle
+                          Container(
+                            width: 82,
+                            height: 82,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF13245E), Color(0xFF1E3A8A)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF1E3A8A,
+                                  ).withOpacity(0.4),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 40,
+                              weight: 900,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 0.6.h),
+                    Text(
+                      'Bid Placed!',
+                      style: TextStyle(
+                        color: const Color(0xFF0D2B4E),
+                        fontSize: 24.sp,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SizedBox(height: 1.4.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 10.w,
+                          height: 1.4,
+                          color: const Color(0xFF1E4FD6).withOpacity(0.35),
+                        ),
+                        SizedBox(width: 2.w),
+                        Transform.rotate(
+                          angle: 0.785,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            color: const Color(0xFF1E4FD6),
                           ),
                         ),
+                        SizedBox(width: 2.w),
+                        Container(
+                          width: 10.w,
+                          height: 1.4,
+                          color: const Color(0xFF1E4FD6).withOpacity(0.35),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 1.4.h),
+                    Text(
+                      'Your bid has been placed successfully.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.black87,
+                        fontSize: 13.5.sp,
+                        fontWeight: FontWeight.w500,
+                        height: 1.3,
+                      ),
+                    ),
+                    SizedBox(height: 2.2.h),
+                    // ---- "Good Luck" pill (display only — dialog still
+                    // auto-closes on its own timer, same as before) ----
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(vertical: 1.6.h),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF13245E), Color(0xFF1E3A8A)],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                        ),
+                        borderRadius: BorderRadius.circular(30),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF1E3A8A).withOpacity(0.35),
+                            blurRadius: 12,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Good Luck ',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16.5.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Text('🍀', style: TextStyle(fontSize: 18)),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-    ),
-  );
-  // 🔗 NEW: auto-close the popup after 3 seconds
-  Future.delayed(const Duration(seconds: 2), () {
-    if (mounted && Navigator.of(context, rootNavigator: true).canPop()) {
-      Navigator.of(context, rootNavigator: true).pop();
-    }
-  });
-}
+    );
+    // 🔗 unchanged: auto-close the popup after 2 seconds
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted && Navigator.of(context, rootNavigator: true).canPop()) {
+        Navigator.of(context, rootNavigator: true).pop();
+      }
+    });
+  }
+
+  // void showSuccessPopup() {
+  //   showDialog(
+  //     context: context,
+  //     barrierDismissible: false,
+  //     builder:
+  //         (dialogContext) => Center(
+  //           child: Material(
+  //             color: Colors.transparent,
+  //             child: Container(
+  //               width: 68.w,
+  //               constraints: const BoxConstraints(maxWidth: 260),
+  //               padding: const EdgeInsets.all(
+  //                 4,
+  //               ), // equal white frame on all 4 sides
+  //               decoration: BoxDecoration(
+  //                 color: const Color(0xFF4CAF50),
+  //                 borderRadius: BorderRadius.circular(26),
+  //                 boxShadow: [
+  //                   BoxShadow(
+  //                     color: Colors.black.withOpacity(0.2),
+  //                     blurRadius: 20,
+  //                     offset: const Offset(0, 8),
+  //                   ),
+  //                 ],
+  //               ),
+  //               child: Container(
+  //                 clipBehavior: Clip.antiAlias,
+  //                 decoration: BoxDecoration(
+  //                   color: Colors.white,
+  //                   borderRadius: BorderRadius.circular(22),
+  //                 ),
+  //                 child: Column(
+  //                   mainAxisSize: MainAxisSize.min,
+  //                   children: [
+  //                     SizedBox(height: 1.6.h),
+  //                     // ---- Compact check icon (no decorative shapes) ----
+  //                     Container(
+  //                       width: 52,
+  //                       height: 52,
+  //                       decoration: BoxDecoration(
+  //                         shape: BoxShape.circle,
+  //                         color: Colors.white,
+  //                         border: Border.all(
+  //                           color: const Color(0xFF4CAF50),
+  //                           width: 4.5,
+  //                         ),
+  //                       ),
+  //                       child: const Icon(
+  //                         Icons.check,
+  //                         color: Color(0xFF4CAF50),
+  //                         size: 28,
+  //                         weight: 900,
+  //                       ),
+  //                     ),
+  //                     SizedBox(height: 0.6.h),
+  //                     Text(
+  //                       'BID PLACED',
+  //                       style: TextStyle(
+  //                         color: const Color(0xFF0D2B4E),
+  //                         fontSize: 17.sp,
+  //                         fontWeight: FontWeight.w900,
+  //                         letterSpacing: 0.5,
+  //                       ),
+  //                     ),
+  //                     SizedBox(height: 0.2.h),
+  //                     Text(
+  //                       'Successfully!',
+  //                       style: TextStyle(
+  //                         color: const Color(0xFF4CAF50),
+  //                         fontSize: 18.sp,
+  //                         fontWeight: FontWeight.w600,
+  //                         fontStyle: FontStyle.italic,
+  //                       ),
+  //                     ),
+  //                     SizedBox(height: 1.h),
+  //                     Row(
+  //                       mainAxisAlignment: MainAxisAlignment.center,
+  //                       children: [
+  //                         Container(
+  //                           width: 8.w,
+  //                           height: 1,
+  //                           color: Colors.grey.shade300,
+  //                         ),
+  //                         SizedBox(width: 1.5.w),
+  //                         Transform.rotate(
+  //                           angle: 0.785,
+  //                           child: Container(
+  //                             width: 6,
+  //                             height: 6,
+  //                             color: const Color(0xFF4CAF50),
+  //                           ),
+  //                         ),
+  //                         SizedBox(width: 1.5.w),
+  //                         Container(
+  //                           width: 8.w,
+  //                           height: 1,
+  //                           color: Colors.grey.shade300,
+  //                         ),
+  //                       ],
+  //                     ),
+  //                     SizedBox(height: 0.7.h),
+  //                     Padding(
+  //                       padding: EdgeInsets.symmetric(horizontal: 5.w),
+  //                       child: Text(
+  //                         'Your bid has been placed successfully.',
+  //                         textAlign: TextAlign.center,
+  //                         style: TextStyle(
+  //                           color: Colors.black87,
+  //                           fontSize: 12.sp,
+  //                           fontWeight: FontWeight.w500,
+  //                           height: 1.25,
+  //                         ),
+  //                       ),
+  //                     ),
+  //                     SizedBox(height: 1.2.h),
+  //                     // ---- Wavy green footer ----
+  //                     Stack(
+  //                       alignment: Alignment.bottomCenter,
+  //                       clipBehavior: Clip.none,
+  //                       children: [
+  //                         ClipPath(
+  //                           clipper: _BidSuccessWaveClipper(),
+  //                           child: Container(
+  //                             width: double.infinity,
+  //                             height: 38,
+  //                             decoration: const BoxDecoration(
+  //                               gradient: LinearGradient(
+  //                                 colors: [
+  //                                   Color(0xFF43A047),
+  //                                   Color(0xFF1B5E20),
+  //                                 ],
+  //                                 begin: Alignment.topCenter,
+  //                                 end: Alignment.bottomCenter,
+  //                               ),
+  //                             ),
+  //                           ),
+  //                         ),
+  //                       ],
+  //                     ),
+  //                   ],
+  //                 ),
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //   );
+  //   // 🔗 NEW: auto-close the popup after 3 seconds
+  //   Future.delayed(const Duration(seconds: 2), () {
+  //     if (mounted && Navigator.of(context, rootNavigator: true).canPop()) {
+  //       Navigator.of(context, rootNavigator: true).pop();
+  //     }
+  //   });
+  // }
 
   void _showApiErrorSnackBar(ApiException e) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -452,413 +714,426 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              widget.gameName,
-              style: TextStyle(
-                fontSize: 20.sp,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-            // Text(
-            //   'Balance: ₹${_balance.toStringAsFixed(2)}',
-            //   style: TextStyle(
-            //     color: Colors.white,
-            //     fontSize: 15.sp,
-            //     fontWeight: FontWeight.bold,
-            //   ),
-            // ),
-          ],
+        centerTitle: true,
+        title: Text(
+          widget.gameName.toUpperCase(),
+          style: TextStyle(
+            fontSize: 20.sp,
+            fontWeight: FontWeight.w800,
+            color: Colors.white,
+            letterSpacing: 0.5,
+          ),
         ),
         backgroundColor: Colors.deepOrange,
         leading: const BackButton(color: Colors.white),
       ),
       backgroundColor: Colors.white,
-      body: Column(
-        children: [
-          Container(
-            color: Colors.deepOrange,
-            padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 4.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: InkWell(
-                        onTap: _pickDate,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 1.5.h),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.calendar_today,
-                                color: Colors.deepOrange,
-                              ),
-                              SizedBox(width: 2.w),
-                              Text(
-                                DateFormat('dd/MM/yyyy').format(_selectedDate),
-                                style: TextStyle(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.deepOrange,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 4.w),
-                    Expanded(
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // ── Date card + Session card ──
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      onTap: _pickDate,
+                      borderRadius: BorderRadius.circular(14),
                       child: Container(
-                        padding: EdgeInsets.symmetric(vertical: 1.5.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 3.w,
+                          vertical: 1.4.h,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.grey.shade300),
                         ),
-                        child: Center(
-                          child: Text(
-                            _session,
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 1.h),
-                Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 4.w,
-                      vertical: 1.2.h,
-                    ),
-                    decoration: BoxDecoration(
-                    color: const Color(0xFF1C1C1C), // black background like screenshot
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFF8BC34A),
-                      width: 2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.3),
-                        blurRadius: 6,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: const Color(0xFF8BC34A).withOpacity(0.6),
-                              width: 1,
-                            ),
-                          ),
-                          child: Image.asset(
-                            'assets/wallet-icon.png',
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                        SizedBox(width: 3.w),
-                        ClipPath(
-                          clipper: _ChevronClipper(),
-                          child: Container(
-                            height: 5.h,
-                            width: 14,
-                            color: const Color(0xFF8BC34A),
-                          ),
-                        ),
-                        SizedBox(width: 3.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-  Text(
-    'Wallet',
-    style: TextStyle(
-      color: Colors.white,
-      fontSize: 17.sp,
-      fontWeight: FontWeight.w500,
-    ),
-  ),
-  SizedBox(height: 0.3.h),
-  Text(
-    '₹ ${_balance!.toStringAsFixed(2)}',
-    style: TextStyle(
-      color: Colors.white, // changed from Color(0xFF8BC34A) to white
-      fontSize: 20.sp,
-      fontWeight: FontWeight.bold,
-    ),
-  ),
-],
-                          ),
-                        ),
-                        Icon(
-                          Icons.chevron_right,
-                          color: Colors.white,
-                          size: 26.sp,
-                        ),
-                      ],
-                    ),
-                  ),
-                SizedBox(height: 1.h),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _OpenCloseTimeCard(
-                        label: 'Open Time',
-                        time: _openTime.replaceAll(' IST', ''),
-                        color: const Color(0xFF2E7D32), // green
-                      ),
-                    ),
-                    SizedBox(width: 2.w),
-                    Expanded(
-                      child: _OpenCloseTimeCard(
-                        label: 'Close Time',
-                        time: _closeTime.replaceAll(' IST', ''),
-                        color: const Color(0xFFD84315), // orange/red
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 0.5.h),
-              ],
-            ),
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              // padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(height: 2.h),
-
-                  // --- 10 Rows of Inputs ---
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 5.w),
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: 10,
-                      separatorBuilder: (_, __) => SizedBox(height: 1.h),
-                      itemBuilder: (context, index) {
-                        return Row(
+                        child: Row(
                           children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _digitCtrls[index],
-                                keyboardType: TextInputType.number,
-                                maxLength: 1,
-                                style: TextStyle(fontSize: 18.sp),
-                                decoration: InputDecoration(
-                                  hintText: 'Single Digit',
-                                  hintStyle: TextStyle(
-                                    fontSize: 16.sp,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  hintMaxLines: 1,
-                                  counterText: "",
-                                  isDense: true,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 12,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                ),
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: Colors.deepOrange.shade50,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(
+                                Icons.calendar_today_rounded,
+                                color: Colors.deepOrange,
+                                size: 18,
                               ),
                             ),
-                            SizedBox(width: 4.w),
+                            SizedBox(width: 2.w),
                             Expanded(
-                              child: TextField(
-                                controller: _amountCtrls[index],
-                                keyboardType: TextInputType.number,
-                                style: TextStyle(fontSize: 18.sp),
-                                decoration: InputDecoration(
-                                  hintText: 'Enter Amount',
-                                  hintStyle: TextStyle(
-                                    fontSize: 16.sp,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    DateFormat(
+                                      'dd/MM/yyyy',
+                                    ).format(_selectedDate),
+                                    style: TextStyle(
+                                      fontSize: 15.5.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.deepOrange,
+                                    ),
+                                    maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  hintMaxLines: 1,
-                                  isDense: true,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 12,
+                                  Text(
+                                    DateFormat('EEEE').format(_selectedDate),
+                                    style: TextStyle(
+                                      fontSize: 14.5.sp,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey.shade600,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                ),
+                                ],
                               ),
                             ),
                           ],
-                        );
-                      },
-                    ),
-                  ),
-
-                  SizedBox(height: 2.h),
-
-                  // --- ADD Button ---
-                  Center(
-                    child: ElevatedButton(
-                      onPressed: _addBidsToList,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF8B0000),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 10.w,
-                          vertical: 1.h,
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: const Text(
-                        'Add',
-                        style: TextStyle(color: Colors.white, fontSize: 16),
                       ),
                     ),
                   ),
+                  SizedBox(width: 3.w),
+                  Expanded(
+                    child: Container(
+                      padding: EdgeInsets.symmetric(vertical: 1.8.h),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Colors.grey.shade300),
+                      ),
+                      child: Center(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 9,
+                              height: 9,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color:
+                                    _session == 'Open'
+                                        ? Colors.green
+                                        : Colors.red,
+                              ),
+                            ),
+                            SizedBox(width: 2.w),
+                            Text(
+                              _session,
+                              style: TextStyle(
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.bold,
+                                color:
+                                    _session == 'Open'
+                                        ? Colors.green.shade700
+                                        : Colors.red.shade700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 1.6.h),
 
-                  SizedBox(height: 2.h),
-
-                  if (_addedBids.isNotEmpty) ...[
-                    // --- Table Header ---
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.4.h),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9F7EC),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border(
+                    left: BorderSide(color: const Color(0xFF2E7D32), width: 4),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color.fromARGB(
+                        255,
+                        4,
+                        4,
+                        4,
+                      ).withOpacity(0.3),
+                      blurRadius: 14,
+                      offset: Offset(0, 0),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
                     Container(
-                      height: 28,
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      width: 44,
+                      height: 44,
+                      padding: const EdgeInsets.all(6),
                       decoration: const BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: Colors.grey, width: 0.5),
-                        ),
+                        shape: BoxShape.circle,
+                        color: Colors.white,
                       ),
-                      child: const Row(
+                      child: Image.asset(
+                        'assets/wallet-icon.png',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    SizedBox(width: 3.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Center(
-                              child: Text(
-                                'NUMBER',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                  height: 1.0,
-                                ),
-                              ),
+                          Text(
+                            'Wallet Balance',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
-                          Expanded(
-                            child: Center(
-                              child: Text(
-                                'AMOUNT',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                  height: 1.0,
-                                ),
-                              ),
+                          SizedBox(height: 0.3.h),
+                          Text(
+                            '₹ ${_balance!.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              color: const Color(0xFF2E7D32),
+                              fontSize: 20.sp,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(width: 28),
                         ],
                       ),
                     ),
+                    Icon(
+                      Icons.chevron_right,
+                      color: Colors.black45,
+                      size: 24.sp,
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 1.6.h),
 
-                    // --- Added Bids List ---
-                    ListView.builder(
-                      padding: EdgeInsets.zero,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _addedBids.length,
-                      itemBuilder: (context, index) {
-                        final bid = _addedBids[index];
-                        return Container(
-                          height: 40,
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          decoration: const BoxDecoration(
-                            border: Border(
-                              bottom: BorderSide(
-                                color: Colors.grey,
-                                width: 0.5,
-                              ),
+              // ── Open Time / Close Time cards ──
+              Row(
+                children: [
+                  Expanded(
+                    child: _OpenCloseTimeCard(
+                      label: 'Open Time',
+                      time: _openTime.replaceAll(' IST', ''),
+                      color: const Color(0xFF2E7D32), // green
+                    ),
+                  ),
+                  SizedBox(width: 2.w),
+                  Expanded(
+                    child: _OpenCloseTimeCard(
+                      label: 'Close Time',
+                      time: _closeTime.replaceAll(' IST', ''),
+                      color: const Color(0xFFD84315), // orange/red
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 2.h),
+
+              // --- 10 Rows of Inputs ---
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: 10,
+                separatorBuilder: (_, __) => SizedBox(height: 1.4.h),
+                itemBuilder: (context, index) {
+                  final Color accent = _rowColor(index);
+                  return Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 3.w,
+                      vertical: 1.2.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: accent.withOpacity(0.35)),
+                    ),
+                    child: Row(
+                      children: [
+                        // ── Colored digit-entry chip (still the same
+                        // TextEditingController — only the styling
+                        // changed) ──
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: accent,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            index.toString(),
+                            style: TextStyle(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
                             ),
                           ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Center(
-                                  child: Text(
-                                    '${bid['digit']}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                      height: 1.0,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                child: Center(
-                                  child: Text(
-                                    '${bid['amount']}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                      height: 1.0,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                width: 28,
-                                height: 28,
-                                child: IconButton(
-                                  icon: const Icon(
-                                    Icons.delete_forever,
-                                    color: Colors.red,
-                                    size: 16,
-                                  ),
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
-                                  onPressed:
-                                      () => setState(
-                                        () => _addedBids.removeAt(index),
-                                      ),
-                                ),
-                              ),
-                            ],
+                        ),
+                        SizedBox(width: 3.w),
+                        Text(
+                          'Single Digit',
+                          style: TextStyle(
+                            fontSize: 17.sp,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.black87,
                           ),
-                        );
-                      },
+                        ),
+                        SizedBox(width: 3.w),
+                        Container(
+                          width: 1,
+                          height: 24,
+                          color: Colors.grey.shade300,
+                        ),
+                        SizedBox(width: 3.w),
+                        Expanded(
+                          child: TextField(
+                            controller: _amountCtrls[index],
+                            keyboardType: TextInputType.number,
+                            style: TextStyle(fontSize: 18.sp),
+                            decoration: InputDecoration(
+                              hintText: 'Enter Amount',
+                              hintStyle: TextStyle(
+                                fontSize: 17.sp,
+                                color: const Color.fromARGB(255, 123, 122, 122),
+                                fontWeight: FontWeight.w400,
+                              ),
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 12,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(
+                                  color: Colors.grey.shade300,
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(
+                                  color: Colors.grey.shade300,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: accent),
+                              ),
+                              // suffixIcon: Padding(
+                              //   padding: const EdgeInsets.all(8),
+                              //   child: Container(
+                              //     decoration: BoxDecoration(
+                              //       color: accent.withOpacity(0.12),
+                              //       borderRadius: BorderRadius.circular(8),
+                              //     ),
+                              //     child: Icon(
+                              //       Icons.currency_rupee_rounded,
+                              //       color: accent,
+                              //       size: 18,
+                              //     ),
+                              //   ),
+                              // ),
+                              suffixIconConstraints: const BoxConstraints(
+                                minWidth: 40,
+                                minHeight: 40,
+                              ),
+                              filled: true,
+                              fillColor: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
+                  );
+                },
+              ),
 
-                    // --- Total Row ---
-                    Container(
-                      height: 28,
+              SizedBox(height: 2.h),
+
+              // --- ADD Button ---
+              Center(
+                child: ElevatedButton(
+                  onPressed: _addBidsToList,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF8B0000),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 1.h,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: const Text(
+                    'Add',
+                    style: TextStyle(color: Colors.white, fontSize: 16),
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 2.h),
+
+              if (_addedBids.isNotEmpty) ...[
+                // --- Table Header ---
+                Container(
+                  height: 28,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: Colors.grey, width: 0.5),
+                    ),
+                  ),
+                  child: const Row(
+                    children: [
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            'NUMBER',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              height: 1.0,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            'AMOUNT',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              height: 1.0,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 28),
+                    ],
+                  ),
+                ),
+
+                // --- Added Bids List ---
+                ListView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: _addedBids.length,
+                  itemBuilder: (context, index) {
+                    final bid = _addedBids[index];
+                    return Container(
+                      height: 40,
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       decoration: const BoxDecoration(
                         border: Border(
@@ -867,11 +1142,11 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
                       ),
                       child: Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Center(
                               child: Text(
-                                'Total',
-                                style: TextStyle(
+                                '${bid['digit']}',
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
                                   height: 1.0,
@@ -882,7 +1157,7 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
                           Expanded(
                             child: Center(
                               child: Text(
-                                '$totalPoints',
+                                '${bid['amount']}',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
@@ -891,53 +1166,109 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 28),
+                          SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: IconButton(
+                              icon: const Icon(
+                                Icons.delete_forever,
+                                color: Colors.red,
+                                size: 16,
+                              ),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                              onPressed:
+                                  () => setState(
+                                    () => _addedBids.removeAt(index),
+                                  ),
+                            ),
+                          ),
                         ],
                       ),
+                    );
+                  },
+                ),
+
+                // --- Total Row ---
+                Container(
+                  height: 28,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: Colors.grey, width: 0.5),
                     ),
-
-                    SizedBox(height: 2.h),
-
-                    // --- Submit Button ---
-                    Center(
-                      child: ElevatedButton(
-                        onPressed: _submitting ? null : _submit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2E8B57),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 15.w,
-                            vertical: 1.5.h,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Center(
+                          child: Text(
+                            'Total',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              height: 1.0,
+                            ),
                           ),
                         ),
-                        child:
-                            _submitting
-                                ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                                : const Text(
-                                  'Submit',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 18,
-                                  ),
-                                ),
+                      ),
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            '$totalPoints',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              height: 1.0,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 28),
+                    ],
+                  ),
+                ),
+
+                SizedBox(height: 2.h),
+
+                // --- Submit Button ---
+                Center(
+                  child: ElevatedButton(
+                    onPressed: _submitting ? null : _submit,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2E8B57),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 15.w,
+                        vertical: 1.5.h,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    SizedBox(height: 4.h),
-                  ],
-                ],
-              ),
-            ),
+                    child:
+                        _submitting
+                            ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                            : const Text(
+                              'Submit',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                              ),
+                            ),
+                  ),
+                ),
+                SizedBox(height: 4.h),
+              ],
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1003,30 +1334,16 @@ class _OpenCloseTimeCard extends StatelessWidget {
   }
 }
 
-
-class _ChevronClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size size) {
-    final path = Path();
-    path.moveTo(0, 0);
-    path.lineTo(size.width, size.height / 2);
-    path.lineTo(0, size.height);
-    path.close();
-    return path;
-  }
-
-  @override
-  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
-}
-
 class _BidSuccessWaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     final path = Path();
     path.lineTo(0, size.height * 0.85);
     path.quadraticBezierTo(
-      size.width * 0.5, -size.height * 0.55,
-      size.width, size.height * 0.85,
+      size.width * 0.5,
+      -size.height * 0.55,
+      size.width,
+      size.height * 0.85,
     );
     path.lineTo(size.width, size.height);
     path.lineTo(0, size.height);

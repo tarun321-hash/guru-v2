@@ -3,11 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 import 'package:guru/splash/splash.dart';
 
-// ─── Fixes "works on mobile data, fails on WiFi" ───────────────────────────
-// Many home/office WiFi routers hand out IPv6 addresses while mobile data
-// gives IPv4. If the server doesn't properly serve traffic on IPv6, Android
-// tries IPv6 first on WiFi, hangs/fails, and never falls back cleanly.
-// This forces the app to only resolve IPv4 addresses, sidestepping that.
 class ForceIPv4HttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
@@ -21,7 +16,6 @@ class ForceIPv4HttpOverrides extends HttpOverrides {
     String host, {
     InternetAddressType? type,
   }) {
-    // Force IPv4-only resolution regardless of what caller requested.
     return InternetAddress.lookup(host, type: InternetAddressType.IPv4);
   }
 }
@@ -42,7 +36,7 @@ class MyApp extends StatelessWidget {
     return Sizer(
       builder: (context, orientation, deviceType) {
         return MaterialApp(
-          title: 'GURUJI APP',
+          title: 'SAI ONLINE',
           theme: ThemeData(
             primarySwatch: Colors.deepOrange,
             scaffoldBackgroundColor: Colors.black,
@@ -55,7 +49,7 @@ class MyApp extends StatelessWidget {
             dialogTheme: DialogThemeData(backgroundColor: Colors.white),
           ),
           debugShowCheckedModeBanner: false,
-          home: const SplashScreen(),
+          home: SplashScreen(),
         );
       },
     );

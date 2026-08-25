@@ -65,6 +65,10 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
 
+  # ── App icon + splash generators ──────────────────────────────────────
+  flutter_launcher_icons: ^0.14.1
+  flutter_native_splash: ^2.4.1
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
@@ -86,7 +90,6 @@ flutter:
     - assets/phonepe.png
     - assets/paytm.png
     - assets/bhim.png
-    - assets/logo_1765559586.png
     - assets/logo_guruji.png
     - assets/wallet-icon.png
     - assets/whatsapp-icon.jpeg
@@ -116,3 +119,30 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# ── Launcher icon config ───────────────────────────────────────────────
+# Uses your existing assets/logo_guruji.png as the app icon.
+# IMPORTANT: this image should ideally be square (e.g. 1024x1024) and fill
+# the frame with minimal transparent padding, or the icon may look small/
+# off-center on some launchers. If logo_guruji.png has a lot of empty
+# padding around the mark, consider cropping a tighter version for this.
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/logo_guruji.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "assets/logo_guruji.png"
+
+# ── Native splash config ───────────────────────────────────────────────
+# Matches your app's scaffoldBackgroundColor: Colors.black so the native
+# splash flows smoothly into your custom SplashScreen() widget.
+flutter_native_splash:
+  color: "#000000"
+  image: assets/logo_guruji.png
+  android_12:
+    image: assets/logo_guruji.png
+    color: "#000000"
+    icon_background_color: "#000000"
+  android: true
+  ios: true

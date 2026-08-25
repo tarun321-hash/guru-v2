@@ -28,7 +28,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   static const String balanceFetchEndpoint = 'get_balance_api.php';
   static const String balanceAddEndpoint = 'add_wallet_api.php';
   static const String gamesSseUrl =
-      'https://gurujionline.com/games_sse.php'; // SSE stays raw — not a single request/response
+      'https://gurujionline.shop/games_sse.php'; // SSE stays raw — not a single request/response
   static const String appSettingsEndpoint = 'app_settings_api.php';
 
   DateTime? _lastFetchTime;
@@ -38,6 +38,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   static const String _cacheKeySettings = 'cached_settings_data';
   static const String _cacheKeyDrawerLinks = 'cached_drawer_links';
   static const String _cacheTimestamp = '_timestamp';
+
+  // 🎨 Per-card accent palette (icon + color). The API doesn't send a
+  // per-game icon, so we cycle through this palette by card index.
+  // 🔁 Once you give me the real game icon images, replace the `Icon(...)`
+  // inside `_buildGameIconBadge` with `Image.asset('assets/icons/xxx.png')`
+  // (or CachedNetworkImage if they come from the server) per game_id/name.
+  static const List<_GameAccent> _gameAccents = [
+    _GameAccent(icon: Icons.star_rounded, color: Color(0xFF7B2FF7)),
+    _GameAccent(
+      icon: Icons.access_time_filled_rounded,
+      color: Color(0xFF1976D2),
+    ),
+    _GameAccent(icon: Icons.wb_sunny_rounded, color: Color(0xFFEF6C00)),
+    _GameAccent(
+      icon: Icons.workspace_premium_rounded,
+      color: Color(0xFFD81B60),
+    ),
+  ];
 
   List<Game> _games = [];
   bool _loadingGames = false;
@@ -94,25 +112,65 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _launchURL(String url) async {
-    if (url.isEmpty) return;
-    final uri = Uri.parse(url);
+    if (url.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Chart not available for this game')),
+        );
+      }
+      return;
+    }
+
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme) {
+      debugPrint('Invalid chart URL: $url');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Chart link is invalid')));
+      }
+      return;
+    }
+
     try {
       final launched = await launchUrl(
         uri,
         mode: LaunchMode.externalApplication,
       );
-      if (!launched) {
+      if (!launched && mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Could not open link')));
       }
     } catch (e) {
       debugPrint('Launch URL error: $e');
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Error opening link')));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Error opening link')));
+      }
     }
   }
+  // Future<void> _launchURL(String url) async {
+  //   if (url.isEmpty) return;
+  //   final uri = Uri.parse(url);
+  //   try {
+  //     final launched = await launchUrl(
+  //       uri,
+  //       mode: LaunchMode.externalApplication,
+  //     );
+  //     if (!launched) {
+  //       ScaffoldMessenger.of(
+  //         context,
+  //       ).showSnackBar(const SnackBar(content: Text('Could not open link')));
+  //     }
+  //   } catch (e) {
+  //     debugPrint('Launch URL error: $e');
+  //     ScaffoldMessenger.of(
+  //       context,
+  //     ).showSnackBar(const SnackBar(content: Text('Error opening link')));
+  //   }
+  // }
 
   // ✅ Sequential instead of Future.wait — avoids firing 3 simultaneous
   // connections to the same shared-hosting server.
@@ -177,7 +235,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (cachedSettings != null) {
         final Map<String, dynamic> settings = jsonDecode(cachedSettings);
 
-        _appName = settings['app_name'] ?? 'GURUJI ONLINE';
+        _appName = settings['app_name'] ?? 'SAI ONLINE';
         _whatsappNumber = settings['whatsapp_number'] ?? '9823347055';
         _telegramUsername = settings['telegram_username'] ?? '9309778318';
 
@@ -245,7 +303,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         String baseBanner = settings['banner_image_url'] ?? '';
 
         setState(() {
-          _appName = settings['app_name'] ?? 'GURUJI ONLINE';
+          _appName = settings['app_name'] ?? 'SAI ONLINE';
           _appLogoUrl =
               (settings['app_logo_url'] ?? '').isNotEmpty
                   ? '${settings['app_logo_url']}?t=${DateTime.now().millisecondsSinceEpoch}'
@@ -281,268 +339,309 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   void _showGameTimeDialog(Game g) {
-  final weekday = DateFormat('EEEE').format(DateTime.now());
-  final bool isOpen = !g.disabled;
+    final weekday = DateFormat('EEEE').format(DateTime.now());
+    final bool isOpen = !g.disabled;
 
-  showDialog(
-    context: context,
-    barrierDismissible: true,
-    builder: (_) => Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 4.h),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 420),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.25),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(5.w, 3.h, 5.w, 0),
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder:
+          (_) => Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 4.h),
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 420),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.25),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // ---- Header: icon + game name + close ----
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            colors: [Color(0xFF1A1A4A), Color(0xFF2D1B69)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                        ),
-                        child: const Icon(Icons.nightlight_round,
-                            color: Colors.white70, size: 26),
-                      ),
-                      SizedBox(width: 3.w),
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(top: 0.8.h),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              g.gameName.toUpperCase(),
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontSize: 21.sp,
-                                fontWeight: FontWeight.w900,
-                                color: const Color(0xFF14142B),
-                                letterSpacing: 0.3,
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(5.w, 3.h, 5.w, 0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // ---- Header: icon + game name + close ----
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 56,
+                              height: 56,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF1A1A4A),
+                                    Color(0xFF2D1B69),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
                               ),
+                              child: const Icon(
+                                Icons.nightlight_round,
+                                color: Colors.white70,
+                                size: 26,
+                              ),
+                            ),
+                            SizedBox(width: 3.w),
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.only(top: 0.8.h),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    g.gameName.toUpperCase(),
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontSize: 21.sp,
+                                      fontWeight: FontWeight.w900,
+                                      color: const Color(0xFF14142B),
+                                      letterSpacing: 0.3,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () => Navigator.pop(context),
+                              child: Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.grey.shade100,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.08),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(
+                                  Icons.close,
+                                  color: Colors.black54,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 1.4.h),
+                        // ---- Weekday chip ----
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 3.5.w,
+                              vertical: 0.9.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF4338CA).withOpacity(0.08),
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.calendar_today,
+                                  color: Color(0xFF4338CA),
+                                  size: 15,
+                                ),
+                                SizedBox(width: 1.5.w),
+                                Text(
+                                  weekday,
+                                  style: TextStyle(
+                                    fontSize: 14.5.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF4338CA),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                      ),
-                      GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Container(
-                          width: 34,
-                          height: 34,
+                        SizedBox(height: 2.2.h),
+                        // ---- Status banner ----
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.symmetric(
+                            vertical: 1.6.h,
+                            horizontal: 3.w,
+                          ),
                           decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.grey.shade100,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.08),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
+                            color:
+                                isOpen
+                                    ? const Color(0xFFE3F5E9)
+                                    : const Color(0xFFFCE4E4),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                isOpen ? Icons.check_circle : Icons.cancel,
+                                color:
+                                    isOpen
+                                        ? const Color(0xFF1E8E3E)
+                                        : const Color(0xFFD32F2F),
+                                size: 22,
+                              ),
+                              SizedBox(width: 2.w),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    g.statusText,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 17.sp,
+                                      fontWeight: FontWeight.w800,
+                                      color:
+                                          isOpen
+                                              ? const Color(0xFF1E8E3E)
+                                              : const Color(0xFFD32F2F),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ],
                           ),
-                          child: const Icon(Icons.close,
-                              color: Colors.black54, size: 18),
+                        ),
+                        SizedBox(height: 2.2.h),
+                        // ---- Open / Close panels ----
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildTimePanel(
+                              title: 'OPEN',
+                              icon: Icons.lock_open_rounded,
+                              headerColors: const [
+                                Color(0xFF2E9E4F),
+                                Color(0xFF1B7A38),
+                              ],
+                              bodyColor: const Color(0xFFEFF8F1),
+                              accentColor: const Color(0xFF1E8E3E),
+                              resultLabel: 'OPEN RESULT TIME',
+                              resultValue: g.open,
+                              bidLabel: 'OPEN BID LAST TIME',
+                              bidValue: g.openBidLast,
+                            ),
+                            SizedBox(width: 3.w),
+                            _buildTimePanel(
+                              title: 'CLOSE',
+                              icon: Icons.lock_rounded,
+                              headerColors: const [
+                                Color(0xFFE65100),
+                                Color(0xFFEF6C00),
+                              ],
+                              bodyColor: const Color(0xFFFFF3EC),
+                              accentColor: const Color(0xFFE65100),
+                              resultLabel: 'CLOSE RESULT TIME',
+                              resultValue: g.close,
+                              bidLabel: 'CLOSE BID LAST TIME',
+                              bidValue: g.closeBidLast,
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 2.4.h),
+                      ],
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(vertical: 1.8.h),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [Color(0xFF4338CA), Color(0xFF6D28D9)],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
                         ),
                       ),
-                    ],
-                  ),
-                  SizedBox(height: 1.4.h),
-                  // ---- Weekday chip ----
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 3.5.w, vertical: 0.9.h),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF4338CA).withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                      child: Stack(
+                        alignment: Alignment.center,
                         children: [
-                          const Icon(Icons.calendar_today,
-                              color: Color(0xFF4338CA), size: 15),
-                          SizedBox(width: 1.5.w),
-                          Text(
-                            weekday,
-                            style: TextStyle(
-                              fontSize: 14.5.sp,
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF4338CA),
+                          Positioned(
+                            left: 22.w,
+                            top: 0.3.h,
+                            child: Icon(
+                              Icons.circle,
+                              size: 5,
+                              color: Colors.pinkAccent.withOpacity(0.8),
                             ),
+                          ),
+                          Positioned(
+                            left: 30.w,
+                            bottom: 0.4.h,
+                            child: Icon(
+                              Icons.star,
+                              size: 8,
+                              color: Colors.white.withOpacity(0.6),
+                            ),
+                          ),
+                          Positioned(
+                            right: 22.w,
+                            top: 0.4.h,
+                            child: Icon(
+                              Icons.circle,
+                              size: 6,
+                              color: Colors.purpleAccent.withOpacity(0.7),
+                            ),
+                          ),
+                          Positioned(
+                            right: 30.w,
+                            bottom: 0.3.h,
+                            child: Icon(
+                              Icons.circle,
+                              size: 5,
+                              color: Colors.greenAccent.withOpacity(0.8),
+                            ),
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.verified_user,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              SizedBox(width: 2.w),
+                              Text(
+                                'OK',
+                                style: TextStyle(
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
                   ),
-                  SizedBox(height: 2.2.h),
-                  // ---- Status banner ----
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(vertical: 1.6.h, horizontal: 3.w),
-                    decoration: BoxDecoration(
-                      color: isOpen
-                          ? const Color(0xFFE3F5E9)
-                          : const Color(0xFFFCE4E4),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          isOpen ? Icons.check_circle : Icons.cancel,
-                          color: isOpen
-                              ? const Color(0xFF1E8E3E)
-                              : const Color(0xFFD32F2F),
-                          size: 22,
-                        ),
-                        SizedBox(width: 2.w),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              g.statusText,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 17.sp,
-                                fontWeight: FontWeight.w800,
-                                color: isOpen
-                                    ? const Color(0xFF1E8E3E)
-                                    : const Color(0xFFD32F2F),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 2.2.h),
-                  // ---- Open / Close panels ----
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildTimePanel(
-                        title: 'OPEN',
-                        icon: Icons.lock_open_rounded,
-                        headerColors: const [Color(0xFF2E9E4F), Color(0xFF1B7A38)],
-                        bodyColor: const Color(0xFFEFF8F1),
-                        accentColor: const Color(0xFF1E8E3E),
-                        resultLabel: 'OPEN RESULT TIME',
-                        resultValue: g.open,
-                        bidLabel: 'OPEN BID LAST TIME',
-                        bidValue: g.openBidLast,
-                      ),
-                      SizedBox(width: 3.w),
-                      _buildTimePanel(
-                        title: 'CLOSE',
-                        icon: Icons.lock_rounded,
-                        headerColors: const [Color(0xFFE65100), Color(0xFFEF6C00)],
-                        bodyColor: const Color(0xFFFFF3EC),
-                        accentColor: const Color(0xFFE65100),
-                        resultLabel: 'CLOSE RESULT TIME',
-                        resultValue: g.close,
-                        bidLabel: 'CLOSE BID LAST TIME',
-                        bidValue: g.closeBidLast,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 2.4.h),
                 ],
               ),
             ),
-            // ---- OK button (gradient, sparkle dots) ----
-            GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 1.8.h),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF4338CA), Color(0xFF6D28D9)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Positioned(
-                      left: 22.w,
-                      top: 0.3.h,
-                      child: Icon(Icons.circle,
-                          size: 5, color: Colors.pinkAccent.withOpacity(0.8)),
-                    ),
-                    Positioned(
-                      left: 30.w,
-                      bottom: 0.4.h,
-                      child: Icon(Icons.star,
-                          size: 8, color: Colors.white.withOpacity(0.6)),
-                    ),
-                    Positioned(
-                      right: 22.w,
-                      top: 0.4.h,
-                      child: Icon(Icons.circle,
-                          size: 6, color: Colors.purpleAccent.withOpacity(0.7)),
-                    ),
-                    Positioned(
-                      right: 30.w,
-                      bottom: 0.3.h,
-                      child: Icon(Icons.circle,
-                          size: 5, color: Colors.greenAccent.withOpacity(0.8)),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.verified_user,
-                            color: Colors.white, size: 20),
-                        SizedBox(width: 2.w),
-                        Text(
-                          'OK',
-                          style: TextStyle(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
+          ),
+    );
+  }
 
   Widget _buildTimePanel({
     required String title,
@@ -573,7 +672,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     width: 22,
                     height: 22,
                     decoration: const BoxDecoration(
-                        color: Colors.white, shape: BoxShape.circle),
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
                     child: Icon(icon, color: headerColors.last, size: 13),
                   ),
                   SizedBox(width: 1.5.w),
@@ -609,7 +710,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 1.h),
-                    child: Container(height: 1, color: accentColor.withOpacity(0.2)),
+                    child: Container(
+                      height: 1,
+                      color: accentColor.withOpacity(0.2),
+                    ),
                   ),
                   _buildTimeRow(
                     icon: Icons.access_time_rounded,
@@ -681,7 +785,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  
   Future _fetchBalance() async {
     if (mounted && _balance == 0.0 && !_initialLoading) {
       setState(() => _loadingBalance = true);
@@ -761,6 +864,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     'close_bid_last': g.closeBidLast,
                     'status_text': g.statusText,
                     'disabled': g.disabled,
+                    'chart_link': g.chartLink, // 🔗 NEW — persist to cache
                   },
                 )
                 .toList();
@@ -874,7 +978,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF5F6FA),
       drawerEnableOpenDragGesture: true,
       drawer: AppDrawer(
         mobile: widget.mobile,
@@ -883,60 +987,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         settingsLoaded: _settingsLoaded,
         onRefresh: _refreshAll,
       ),
-      appBar: AppBar(
-        backgroundColor: Colors.deepOrange,
-        leading: Builder(
-          builder: (ctx) {
-            return IconButton(
-              icon: const Icon(Icons.menu, color: Colors.white),
-              onPressed: () => Scaffold.of(ctx).openDrawer(),
-            );
-          },
-        ),
-        title: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            _settingsLoaded && _appName.isNotEmpty ? _appName : 'SAI ONLINE',
-            maxLines: 1,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child:
-                _loadingBalance
-                    ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                    : Row(
-                      children: [
-                        const Icon(
-                          Icons.account_balance_wallet,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          _balance.toStringAsFixed(2),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-          ),
-        ],
-      ),
+      appBar: _buildAppBar(),
       body: RefreshIndicator(
         onRefresh: _refreshAll,
         color: const Color(0xFFE80800),
@@ -945,16 +996,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.symmetric(vertical: 1.h, horizontal: 2.w),
           children: [
-            _buildTopSection(),
-            SizedBox(height: 2.h),
+            SizedBox(height: 1.h),
             ContactRow(
               whatsappNumber: _whatsappNumber,
               telegramUsername: _telegramUsername,
             ),
-            SizedBox(height: 2.h),
+
+            SizedBox(height: 1.h),
+            _buildTopSection(),
             if (_bannerEnabled && _bannerImageUrl.isNotEmpty)
               _buildBannerWidget(),
-            SizedBox(height: 3.h),
+            SizedBox(height: 1.h),
             if (!_loadingGames && _games.isEmpty)
               Padding(
                 padding: EdgeInsets.only(top: 4.h),
@@ -966,15 +1018,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
               ),
             if (!_loadingGames && _games.isNotEmpty)
-              ..._games.map((g) {
+              ..._games.asMap().entries.map((entry) {
+                final index = entry.key;
+                final g = entry.value;
+                final accent = _gameAccents[index % _gameAccents.length];
+
                 return Padding(
-                  padding: EdgeInsets.only(bottom: 2.h),
+                  padding: EdgeInsets.only(bottom: 1.6.h),
                   child: _buildGameCard(
+                    accentColor: accent.color,
+                    accentIcon: accent.icon,
                     title: g.gameName,
                     result: g.fullResult,
-                    status: g.statusText,
-                    statusColor: g.disabled ? Colors.red : Colors.green,
+                    statusText: g.statusText,
                     disabled: g.disabled,
+                    openBidLast: g.openBidLast,
+                    closeBidLast: g.closeBidLast,
                     onPlayGame: () async {
                       if (g.disabled) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -995,7 +1054,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         _refreshAll();
                       }
                     },
-                    onChart: () => _showGameTimeDialog(g),
+                    // 🔗 NEW — if admin pasted a chart link for this game,
+                    // open it directly instead of showing the time dialog.
+                    onChart: () {
+                      _launchURL(g.chartLink);
+                    },
                   ),
                 );
               }),
@@ -1005,14 +1068,96 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      flexibleSpace: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color.fromARGB(255, 249, 64, 2), Color(0xFFFF8A1E)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+      ),
+      leading: Builder(
+        builder: (ctx) {
+          return IconButton(
+            icon: Icon(Icons.menu, color: Colors.white, size: 10.w),
+            onPressed: () => Scaffold.of(ctx).openDrawer(),
+          );
+        },
+      ),
+      title: Center(
+        child: Text(
+          'SAI ONLINE',
+          maxLines: 1,
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w900,
+            fontSize: 19.sp,
+            letterSpacing: 0.5,
+          ),
+        ),
+      ),
+      actions: [
+        Padding(
+          padding: const EdgeInsets.only(right: 14),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 0.9.h),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(
+                color: const Color.fromARGB(255, 12, 12, 12),
+                strokeAlign: BorderSide.strokeAlignCenter,
+              ),
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child:
+                _loadingBalance
+                    ? SizedBox(
+                      width: 26.w,
+                      height: 26.h,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.deepOrange,
+                      ),
+                    )
+                    : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.account_balance_wallet_rounded,
+                          color: const Color.fromARGB(255, 8, 8, 8),
+                          size: 20.sp,
+                        ),
+                        SizedBox(width: 1.2.w),
+                        Text(
+                          _balance.toStringAsFixed(1),
+                          style: TextStyle(
+                            color: const Color.fromARGB(255, 0, 0, 0),
+                            fontWeight: FontWeight.w800,
+                            fontSize: 18.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildTopSection() => Padding(
-    padding: const EdgeInsets.all(8),
+    padding: EdgeInsets.symmetric(horizontal: 1.5.w, vertical: 0.6.h),
     child: Row(
       children: [
         Expanded(
-          child: _buildTopButton(
-            icon: Icons.add,
-            label: 'Add Points',
+          child: _buildActionCard(
+            icon: Icons.currency_rupee_rounded,
+            label: 'Add Money',
+            colors: const [Color(0xFFFF8A1E), Color(0xFFEE5A00)],
             onTap: () async {
               final double? addedAmount = await Navigator.push<double?>(
                 context,
@@ -1036,11 +1181,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             },
           ),
         ),
-        SizedBox(width: 8.w),
+        SizedBox(width: 3.w),
         Expanded(
-          child: _buildTopButton(
-            icon: Icons.arrow_downward,
+          child: _buildActionCard(
+            icon: Icons.account_balance_wallet_rounded,
             label: 'Withdraw',
+            colors: const [Color(0xFFE53935), Color(0xFFB71C1C)],
             onTap: () async {
               await Navigator.push(
                 context,
@@ -1056,41 +1202,63 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ),
   );
 
-  Widget _buildTopButton({
+  Widget _buildActionCard({
     required IconData icon,
     required String label,
+    required List<Color> colors,
     required VoidCallback onTap,
   }) => Material(
-    color: Colors.deepOrange,
-    borderRadius: BorderRadius.circular(10),
+    color: Colors.transparent,
+    borderRadius: BorderRadius.circular(14),
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 1.2.h, horizontal: 3.w),
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 1.6.h, horizontal: 3.w),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: colors,
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+          ),
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: [
+            BoxShadow(
+              color: colors.last.withOpacity(0.8),
+              blurRadius: 8,
+              offset: const Offset(0, 0),
+            ),
+          ],
+        ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 8.w,
-              height: 8.w,
+              width: 9.w,
+              height: 9.w,
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
               ),
-              child: Center(
-                child: Icon(icon, color: Colors.deepOrange, size: 22.sp),
+              // 🔁 Swap for Image.asset(...) once you provide the icon art.
+              child: Icon(icon, color: colors.last, size: 19.sp),
+            ),
+            SizedBox(width: 2.w),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
-            SizedBox(width: 1.w),
-            Text(
-              label,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 17.sp,
-                fontWeight: FontWeight.bold,
-                overflow: TextOverflow.ellipsis,
-              ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: Colors.white.withOpacity(0.85),
+              size: 20.sp,
             ),
           ],
         ),
@@ -1098,125 +1266,275 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ),
   );
 
+  // ---------------------------------------------------------------------
+  // Game card — accent border, icon badge, result box, bid times,
+  // CHART pill + PLAY/CLOSED pill stacked on the right
+  // ---------------------------------------------------------------------
   Widget _buildGameCard({
+    required Color accentColor,
+    required IconData accentIcon,
     required String title,
     required String result,
-    required String status,
-    required Color statusColor,
+    required String statusText,
     required bool disabled,
+    required String openBidLast,
+    required String closeBidLast,
     required VoidCallback onPlayGame,
     required VoidCallback onChart,
   }) {
+    final bool hasResult = result.isNotEmpty && result != '---';
+
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
-      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12.sp),
+        borderRadius: BorderRadius.circular(14),
+        border: Border(left: BorderSide(color: accentColor, width: 5)),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.2),
-            spreadRadius: 2,
-            blurRadius: 5,
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 8,
             offset: const Offset(0, 3),
           ),
         ],
       ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 5,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.bold,
+      child: Padding(
+        padding: EdgeInsets.all(3.w),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 7,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Icon badge — 🔁 swap Icon(...) below for
+                      // Image.asset('assets/icons/<game>.png') per game.
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: accentColor,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(accentIcon, color: Colors.white, size: 18),
+                      ),
+                      SizedBox(width: 2.w),
+                      Expanded(
+                        child: Text(
+                          title.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 17.sp,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.3,
+                            color: const Color(0xFF14142B),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 1.w),
+                      // Flexible(
+                      //   child: Text(
+                      //     statusText,
+                      //     textAlign: TextAlign.right,
+                      //     maxLines: 2,
+                      //     style: TextStyle(
+                      //       fontSize: 10.5.sp,
+                      //       fontWeight: FontWeight.w800,
+                      //       letterSpacing: 0.2,
+                      //       color:
+                      //           disabled
+                      //               ? const Color(0xFFD32F2F)
+                      //               : const Color(0xFF1E8E3E),
+                      //     ),
+                      //   ),
+                      // ),
+                    ],
                   ),
-                ),
-                SizedBox(height: 0.5.h),
-                Text(
-                  result.isEmpty || result == '---' ? 'Result Awaited' : result,
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    color:
-                        result.isEmpty || result == '---'
-                            ? Colors.grey
-                            : const Color(0xFF5B0502),
-                  ),
-                ),
-                SizedBox(height: 1.h),
-                Chip(
-                  label: Text(
-                    status,
-                    style: TextStyle(
-                      color: statusColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14.sp,
+                  SizedBox(height: 1.2.h),
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(vertical: 1.h),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE9F5EC),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Center(
+                      child: Text(
+                        hasResult ? result : 'Result Awaited',
+                        style: TextStyle(
+                          fontSize: 16.5.sp,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1,
+                          color:
+                              hasResult ? const Color(0xFF1E8E3E) : Colors.grey,
+                        ),
+                      ),
                     ),
                   ),
-                  backgroundColor: statusColor.withValues(alpha: 0.1),
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                ),
-              ],
+                  SizedBox(height: 1.2.h),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildBidColumn('OPEN BIDS', openBidLast),
+                      ),
+                      Container(
+                        width: 1,
+                        height: 4.5.h,
+                        color: Colors.grey.shade300,
+                      ),
+                      Expanded(
+                        child: _buildBidColumn('CLOSE BIDS', closeBidLast),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-          SizedBox(width: 2.w),
-          Expanded(
-            flex: 2,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  iconSize: 30.sp,
-                  icon: Icon(
-                    Icons.access_time,
-                    color: disabled ? Colors.grey : Colors.deepOrange,
+            SizedBox(width: 2.w),
+            Expanded(
+              flex: 3,
+              child: Column(
+                children: [
+                  _buildActionPill(
+                    label: 'CHART',
+                    icon: Icons.bar_chart_rounded,
+                    colors: const [Color(0xFFF9A825), Color(0xFFF57F17)],
+                    onTap: onChart,
                   ),
-                  onPressed: onChart,
-                ),
-                Text(
-                  'Game Time',
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w600,
-                    color: disabled ? Colors.grey : Colors.deepOrange,
-                  ),
-                ),
-              ],
+                  SizedBox(height: 1.h),
+                  disabled
+                      ? _buildActionPill(
+                        label: 'CLOSED',
+                        icon: Icons.close_rounded,
+                        colors: const [Color(0xFFE53935), Color(0xFFC62828)],
+                        onTap: onPlayGame,
+                      )
+                      : _buildActionPill(
+                        label: 'PLAY',
+                        icon: Icons.play_circle_fill_rounded,
+                        colors: const [Color(0xFF43A047), Color(0xFF2E7D32)],
+                        onTap: onPlayGame,
+                      ),
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  iconSize: 30.sp,
-                  icon: Icon(
-                    Icons.play_circle_fill,
-                    color: disabled ? Colors.grey : Colors.deepOrange,
-                  ),
-                  onPressed: onPlayGame,
-                ),
-                Text(
-                  'Play Game',
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w600,
-                    color: disabled ? Colors.grey : Colors.deepOrange,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+
+  Widget _buildBidColumn(String label, String value) => Column(
+    crossAxisAlignment: CrossAxisAlignment.center,
+    children: [
+      Text(
+        label,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 15.5.sp,
+          fontWeight: FontWeight.w700,
+          color: Colors.black54,
+          letterSpacing: 0.3,
+        ),
+      ),
+      SizedBox(height: 0.4.h),
+      Text(
+        value,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 15.sp,
+          fontWeight: FontWeight.w800,
+          color: Colors.black87,
+        ),
+      ),
+    ],
+  );
+  Widget _diamondDivider({Color color = Colors.white70}) {
+    return Row(
+      children: [
+        Expanded(child: Divider(color: color, thickness: 1)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Transform.rotate(
+            angle: 0.785398, // 45deg
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                border: Border.all(color: color, width: 1.4),
+              ),
+            ),
+          ),
+        ),
+        Expanded(child: Divider(color: color, thickness: 1)),
+      ],
+    );
+  }
+
+  Widget _buildActionPill({
+    required String label,
+    required IconData icon,
+    required List<Color> colors,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(vertical: 1.1.h),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: colors),
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: [
+              BoxShadow(
+                color: colors.last.withOpacity(0.35),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 25,
+                height: 25,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 20, color: colors.last),
+              ),
+              SizedBox(height: 0.4.h),
+              Text(
+                label,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14.5.sp,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// A single icon + color pairing used to theme each game card.
+class _GameAccent {
+  final IconData icon;
+  final Color color;
+  const _GameAccent({required this.icon, required this.color});
 }
 
 class ContactRow extends StatelessWidget {
@@ -1283,38 +1601,81 @@ class ContactRow extends StatelessWidget {
     ).showSnackBar(const SnackBar(content: Text('Could not open Telegram.')));
   }
 
+  Widget _buildContactCard({
+    required BuildContext context,
+    IconData? icon,
+    String? imageAsset, // e.g. 'assets/icons/whatsapp.png'
+    Color? iconColor,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    assert(
+      icon != null || imageAsset != null,
+      'Provide either an icon or an imageAsset',
+    );
+
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      elevation: 1.5,
+      shadowColor: Colors.black26,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 1.4.h, horizontal: 3.w),
+          child: Row(
+            children: [
+              imageAsset != null
+                  ? Image.asset(imageAsset, width: 30.sp, height: 25.sp)
+                  : Icon(icon, color: iconColor, size: 24.sp),
+              SizedBox(width: 2.w),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15.5.sp,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF14142B),
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: Colors.grey.shade400,
+                size: 18.sp,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: 1.5.w),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          GestureDetector(
-            onTap: () => _openWhatsApp(context),
-            child: Row(
-              children: [
-                Icon(Icons.chat, color: Colors.green, size: 22.sp),
-                const SizedBox(width: 4),
-                const Text(
-                  'WhatsApp',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                ),
-              ],
+          Expanded(
+            child: _buildContactCard(
+              context: context,
+              imageAsset: 'assets/whatsapp.png',
+              label: 'WhatsApp',
+              onTap: () => _openWhatsApp(context),
             ),
           ),
-          SizedBox(width: 20.w),
-          GestureDetector(
-            onTap: () => _openTelegram(context),
-            child: Row(
-              children: [
-                Icon(Icons.telegram, color: Colors.blue, size: 22.sp),
-                const SizedBox(width: 4),
-                const Text(
-                  'Telegram',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                ),
-              ],
+          SizedBox(width: 3.w),
+          Expanded(
+            child: _buildContactCard(
+              context: context,
+              icon: Icons.telegram_rounded,
+              iconColor: Colors.blue,
+              label: 'Telegram',
+              onTap: () => _openTelegram(context),
             ),
           ),
         ],
@@ -1323,7 +1684,7 @@ class ContactRow extends StatelessWidget {
   }
 }
 
-// Game model unchanged
+// Game model — now carries an optional chart_link from the admin panel.
 class Game {
   final int gameId;
   final String gameName;
@@ -1335,6 +1696,7 @@ class Game {
   final String closeBidLast;
   final String statusText;
   final bool disabled;
+  final String chartLink; // 🔗 NEW
 
   Game({
     required this.gameId,
@@ -1347,6 +1709,7 @@ class Game {
     required this.closeBidLast,
     required this.statusText,
     required this.disabled,
+    required this.chartLink, // 🔗 NEW
   });
 
   factory Game.fromJson(Map<String, dynamic> j) => Game(
@@ -1360,5 +1723,6 @@ class Game {
     closeBidLast: j['close_bid_last'] as String,
     statusText: j['status_text'] as String,
     disabled: j['disabled'] as bool,
+    chartLink: (j['chart_link'] ?? '').toString(), // 🔗 NEW
   );
 }

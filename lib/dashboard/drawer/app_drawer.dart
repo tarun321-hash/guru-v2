@@ -19,6 +19,17 @@ import 'package:guru/dashboard/home/withdraw.dart';
 import 'package:guru/authentication/presentaion/screens/login.dart';
 import 'package:guru/dashboard/drawer/payment_receipt_page.dart';
 
+// ═══════════════════════════════════════════════════════════════════════
+// Shared palette for the drawer's dark header + colored icon badges
+// ═══════════════════════════════════════════════════════════════════════
+class _DrawerColors {
+  static const Color headerBg = Color(0xFF141414);
+  static const Color ringGold = Color(0xFFF5B301);
+  static const Color panelBg = Colors.white;
+  static const Color titleText = Color(0xFF1A1A1A);
+  static const Color subtleDivider = Color(0xFFEDEDED);
+}
+
 class AppDrawer extends StatefulWidget {
   final String mobile;
   final String appName;
@@ -116,11 +127,68 @@ class _AppDrawerState extends State<AppDrawer> {
     }
   }
 
+  // ─── Reusable drawer row builder (keeps onTap logic untouched below) ───
+  Widget _drawerItem({
+    required IconData icon,
+    required Color badgeColor,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return Column(
+      children: [
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: badgeColor,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, color: Colors.white, size: 20),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      title.toUpperCase(),
+                      style: TextStyle(
+                        color: _DrawerColors.titleText,
+                        fontSize: 16.5.sp,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: Colors.grey[400], size: 22),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 72),
+          child: Divider(
+            color: _DrawerColors.subtleDivider,
+            thickness: 1,
+            height: 1,
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: MediaQuery.of(context).size.width * 0.75,
+      width: MediaQuery.of(context).size.width * 0.8,
       child: Drawer(
+        backgroundColor: _DrawerColors.panelBg,
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
@@ -130,73 +198,94 @@ class _AppDrawerState extends State<AppDrawer> {
             Container(
               width: double.infinity,
               decoration: const BoxDecoration(
-                color: Colors.deepOrange,
+                color: _DrawerColors.headerBg,
                 borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(24),
+                  bottom: Radius.circular(32),
                 ),
               ),
               padding: const EdgeInsets.only(
-                top: 48,
-                bottom: 20,
-                left: 16,
-                right: 16,
+                top: 56,
+                bottom: 24,
+                left: 20,
+                right: 20,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ClipOval(
-                    child: Image.asset(
-                      'assets/logo_guruji.png',
-                      width: 100,
-                      height: 100,
-                      fit: BoxFit.cover,
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _DrawerColors.ringGold,
+                      ),
+                      child: ClipOval(
+                        child: Image.asset(
+                          'assets/logo_guruji.png',
+                          width: 126,
+                          height: 116,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    (_username.isNotEmpty ? _username : '---').toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.3,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    _username.isNotEmpty ? _username : '---',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.mobile,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  Row(
+                    children: [
+                      Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2ECC71),
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        child: const Icon(
+                          Icons.call,
+                          color: Colors.white,
+                          size: 14,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        widget.mobile,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
+
+            const SizedBox(height: 8),
 
             // ═══════════════════════════════════════════════════════
             // DRAWER MENU ITEMS
             // ═══════════════════════════════════════════════════════
 
             // My Profile
-            ListTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.deepOrange,
-                child: Icon(Icons.person, color: Colors.white),
-              ),
-              title: Text(
-                'My Profile',
-                style: TextStyle(
-                  color: Colors.deepOrange,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            _drawerItem(
+              icon: Icons.person,
+              badgeColor: const Color(0xFF2979FF),
+              title: 'My Profile',
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute(
@@ -209,22 +298,11 @@ class _AppDrawerState extends State<AppDrawer> {
               },
             ),
 
-            Divider(color: Colors.grey[700], thickness: 0.5, height: 1),
-
             // My Game History
-            ListTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.deepOrange,
-                child: Icon(Icons.bar_chart, color: Colors.white),
-              ),
-              title: Text(
-                'My Game History',
-                style: TextStyle(
-                  color: Colors.deepOrange,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            _drawerItem(
+              icon: Icons.bar_chart,
+              badgeColor: const Color(0xFFE53935),
+              title: 'My Game History',
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute(
@@ -235,22 +313,11 @@ class _AppDrawerState extends State<AppDrawer> {
               },
             ),
 
-            Divider(color: Colors.grey[700], thickness: 0.5, height: 1),
-
-            // My Game History
-            ListTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.deepOrange,
-                child: Icon(Icons.table_chart, color: Colors.white),
-              ),
-              title: Text(
-                'Payment Receipts',
-                style: TextStyle(
-                  color: Colors.deepOrange,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            // Payment Receipts
+            _drawerItem(
+              icon: Icons.table_chart,
+              badgeColor: const Color(0xFF00BCD4),
+              title: 'Payment Receipts',
               onTap: () async {
                 await Navigator.of(
                   context,
@@ -259,22 +326,11 @@ class _AppDrawerState extends State<AppDrawer> {
               },
             ),
 
-            Divider(color: Colors.grey[700], thickness: 0.5, height: 1),
-
             // Game Rates
-            ListTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.deepOrange,
-                child: Icon(Icons.attach_money, color: Colors.white),
-              ),
-              title: Text(
-                'Game Rates',
-                style: TextStyle(
-                  color: Colors.deepOrange,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            _drawerItem(
+              icon: Icons.attach_money,
+              badgeColor: const Color(0xFFFFA000),
+              title: 'Game Rates',
               onTap: () async {
                 await Navigator.of(
                   context,
@@ -283,22 +339,11 @@ class _AppDrawerState extends State<AppDrawer> {
               },
             ),
 
-            Divider(color: Colors.grey[700], thickness: 0.5, height: 1),
-
             // Wallet
-            ListTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.deepOrange,
-                child: Icon(Icons.account_balance_wallet, color: Colors.white),
-              ),
-              title: Text(
-                'Wallet',
-                style: TextStyle(
-                  color: Colors.deepOrange,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            _drawerItem(
+              icon: Icons.account_balance_wallet,
+              badgeColor: const Color(0xFF8E24AA),
+              title: 'Wallet',
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute(
@@ -309,22 +354,11 @@ class _AppDrawerState extends State<AppDrawer> {
               },
             ),
 
-            Divider(color: Colors.grey[700], thickness: 0.5, height: 1),
-
             // Transaction History
-            ListTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.deepOrange,
-                child: Icon(Icons.account_balance_wallet, color: Colors.white),
-              ),
-              title: Text(
-                'Transaction History',
-                style: TextStyle(
-                  color: Colors.deepOrange,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            _drawerItem(
+              icon: Icons.swap_horiz,
+              badgeColor: const Color(0xFF00ACC1),
+              title: 'Transaction History',
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute(
@@ -335,22 +369,11 @@ class _AppDrawerState extends State<AppDrawer> {
               },
             ),
 
-            Divider(color: Colors.grey[700], thickness: 0.5, height: 1),
-
             // Withdraw
-            ListTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.deepOrange,
-                child: Icon(Icons.arrow_downward, color: Colors.white),
-              ),
-              title: Text(
-                'Withdraw',
-                style: TextStyle(
-                  color: Colors.deepOrange,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            _drawerItem(
+              icon: Icons.arrow_downward,
+              badgeColor: const Color(0xFFE53935),
+              title: 'Withdraw',
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute(
@@ -361,22 +384,11 @@ class _AppDrawerState extends State<AppDrawer> {
               },
             ),
 
-            Divider(color: Colors.grey[700], thickness: 0.5, height: 1),
-
             // How to Play
-            ListTile(
-              leading: const CircleAvatar(
-                backgroundColor: Colors.deepOrange,
-                child: Icon(Icons.play_circle_fill, color: Colors.white),
-              ),
-              title: Text(
-                'How to Play',
-                style: TextStyle(
-                  color: Colors.deepOrange,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            _drawerItem(
+              icon: Icons.play_arrow_rounded,
+              badgeColor: const Color(0xFF7CB342),
+              title: 'How to Play',
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
@@ -393,22 +405,11 @@ class _AppDrawerState extends State<AppDrawer> {
               },
             ),
 
-            Divider(color: Colors.grey[700], thickness: 0.5, height: 1),
-
             // Full Chart
-            ListTile(
-              leading: const CircleAvatar(
-                backgroundColor: Colors.deepOrange,
-                child: Icon(Icons.table_chart, color: Colors.white),
-              ),
-              title: Text(
-                'Full Chart',
-                style: TextStyle(
-                  color: Colors.deepOrange,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            _drawerItem(
+              icon: Icons.table_chart,
+              badgeColor: const Color(0xFFEC407A),
+              title: 'Full Chart',
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
@@ -425,44 +426,22 @@ class _AppDrawerState extends State<AppDrawer> {
               },
             ),
 
-            Divider(color: Colors.grey[700], thickness: 0.5, height: 1),
-
             // Share App
-            ListTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.deepOrange,
-                child: Icon(Icons.share, color: Colors.white),
-              ),
-              title: Text(
-                'Share App',
-                style: TextStyle(
-                  color: Colors.deepOrange,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            _drawerItem(
+              icon: Icons.share,
+              badgeColor: const Color(0xFF3949AB),
+              title: 'Share App',
               onTap: () {
                 Navigator.pop(context);
                 _shareApp(context);
               },
             ),
 
-            const Divider(),
-
             // Log Out
-            ListTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.deepOrange,
-                child: Icon(Icons.logout, color: Colors.white),
-              ),
-              title: Text(
-                'Log Out',
-                style: TextStyle(
-                  color: Colors.deepOrange,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            _drawerItem(
+              icon: Icons.logout,
+              badgeColor: const Color(0xFFFF7043),
+              title: 'Log Out',
               onTap: () async {
                 final prefs = await SharedPreferences.getInstance();
                 await prefs.setBool('isLoggedIn', false);
@@ -472,6 +451,8 @@ class _AppDrawerState extends State<AppDrawer> {
                 widget.onRefresh();
               },
             ),
+
+            const SizedBox(height: 20),
           ],
         ),
       ),
@@ -479,9 +460,6 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-// LinksListScreen
-// ═══════════════════════════════════════════════════════════════════════
 class LinksListScreen extends StatefulWidget {
   final String title;
   // Relative endpoint (e.g. 'get_how_to_play.php') — resolved against
@@ -507,15 +485,16 @@ class LinksListScreenState extends State<LinksListScreen> {
 
   String get _cacheKey => 'links_cache_${widget.apiUrl.hashCode}';
 
-  // 🎨 Color palette cycling through cards, matching the reference design
-  static const List<List<Color>> _cardGradients = [
-    [Color(0xFFFF7A00), Color(0xFFFF3D00)], // orange/red
-    [Color(0xFF2979FF), Color(0xFF2962FF)], // blue
-    [Color(0xFF9C27B0), Color(0xFF7B1FA2)], // purple
-    [Color(0xFF66BB6A), Color(0xFF2E7D32)], // green
-    [Color(0xFFFF4081), Color(0xFFE91E63)], // pink/red
-    [Color(0xFF00BCD4), Color(0xFF0097A7)], // teal
-    [Color(0xFFFFA000), Color(0xFFFF6F00)], // amber/orange
+  // Accent color cycling through cards — used for the icon gradient, divider,
+  // subtitle, trailing chevron button, and the bottom-right swoosh accent.
+  static const List<Color> _accentColors = [
+    Color(0xFFFF5722), // orange
+    Color(0xFF2962FF), // blue
+    Color(0xFF7B1FA2), // purple
+    Color(0xFF2E7D32), // green
+    Color(0xFFE91E63), // pink
+    Color(0xFF00ACC1), // teal
+    Color(0xFFFF5722), // orange (repeat cycle)
   ];
 
   @override
@@ -587,36 +566,53 @@ class LinksListScreenState extends State<LinksListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8F3),
+      backgroundColor: const Color(0xFFF7F7F8),
       appBar: AppBar(
         titleSpacing: 0,
-        title: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                widget.isFullChart ? Icons.bar_chart : Icons.play_circle_fill,
-                color: Colors.white,
-              ),
+        leadingWidth: 68,
+        // ✅ UI ONLY: warm gradient header instead of a flat color, matching
+        // the reference design.
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFF6A00), Color(0xFFFF3D00)],
             ),
-            const SizedBox(width: 12),
-            Text(
-              widget.title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 20,
-              ),
-            ),
-          ],
+          ),
         ),
-        backgroundColor: Colors.deepOrange,
-        leading: const BackButton(color: Colors.white),
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: Center(
+            child: Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.white, width: 1.6),
+              ),
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                icon: const Icon(
+                  Icons.arrow_back,
+                  color: Colors.white,
+                  size: 22,
+                ),
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+            ),
+          ),
+        ),
+        title: Text(
+          widget.title,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 24,
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
       ),
       body: _buildBody(),
     );
@@ -713,151 +709,185 @@ class LinksListScreenState extends State<LinksListScreen> {
         itemCount: items.length,
         itemBuilder: (ctx, i) {
           final item = items[i];
-          final colors = _cardGradients[i % _cardGradients.length];
-          final accent = colors[0];
+          final accent = _accentColors[i % _accentColors.length];
 
           // Derive a title/subtitle split similar to the reference design.
-          // If the API item already provides a subtitle, use it; otherwise
-          // fall back to a generic label based on card type.
           String title = (item['title'] ?? 'No Title').toString();
-          // Strip a trailing "FULL CHART" / "PANEL CHART" from the title —
-          // the subtitle line already shows that, so keeping it in the
-          // title just makes titles longer and inconsistent across cards.
-          title = title
-              .replaceAll(RegExp(r'\s*FULL CHART\s*$', caseSensitive: false), '')
-              .replaceAll(RegExp(r'\s*PANEL CHART\s*$', caseSensitive: false), '')
-              .trim();
+          title =
+              title
+                  .replaceAll(
+                    RegExp(r'\s*FULL CHART\s*$', caseSensitive: false),
+                    '',
+                  )
+                  .replaceAll(
+                    RegExp(r'\s*PANEL CHART\s*$', caseSensitive: false),
+                    '',
+                  )
+                  .trim();
           final String subtitle =
               (item['subtitle'] ?? (widget.isFullChart ? 'FULL CHART' : ''))
                   .toString();
 
-          return Container(
-            margin: const EdgeInsets.only(bottom: 16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: accent, width: 1.4),
-              boxShadow: [
-                BoxShadow(
-                  color: accent.withOpacity(0.15),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () => launch(item['link']),
-                  child: SizedBox(
-                    height: 72,
-                    child: Row(
-                      children: [
-                        // ── Left gradient icon block with dotted pattern ──
-                        Container(
-                          width: 48,
-                          height: double.infinity,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: colors,
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+          return _buildLinkCard(
+            title: title,
+            subtitle: subtitle,
+            accent: accent,
+            onTap: () => launch(item['link']),
+          );
+        },
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------
+  // Card — rounded-square gradient icon with a white play button, colored
+  // divider, title/subtitle, tinted trailing chevron button, and a
+  // decorative color swoosh in the bottom-right corner — matches the
+  // reference design.
+  // ---------------------------------------------------------------------
+  Widget _buildLinkCard({
+    required String title,
+    required String subtitle,
+    required Color accent,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    children: [
+                      // ── Rounded-square gradient icon with white play button ──
+                      Container(
+                        width: 58,
+                        height: 58,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          gradient: LinearGradient(
+                            colors: [
+                              Color.lerp(accent, Colors.white, 0.18)!,
+                              accent,
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                        ),
+                        child: Center(
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white,
+                            ),
+                            child: Icon(
+                              Icons.play_arrow_rounded,
+                              color: accent,
+                              size: 24,
                             ),
                           ),
-                          child: Stack(
-                            children: [
-                              Center(
-                                child: Container(
-                                  width: 24,
-                                  height: 24,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: 1.6,
-                                    ),
-                                  ),
-                                  child: const Icon(
-                                    Icons.play_arrow_rounded,
-                                    color: Colors.white,
-                                    size: 18,
-                                  ),
-                                ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+
+                      // ── Colored divider line ──
+                      Container(width: 2.4, height: 34, color: accent),
+                      const SizedBox(width: 14),
+
+                      // ── Title / subtitle ──
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              title.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: Colors.black87,
+                                letterSpacing: 0.2,
                               ),
-                              Positioned(
-                                left: 6,
-                                bottom: 6,
-                                child: _DotGrid(color: Colors.white.withOpacity(0.6)),
+                            ),
+                            if (subtitle.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                subtitle.toUpperCase(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: accent,
+                                  letterSpacing: 0.3,
+                                ),
                               ),
                             ],
-                          ),
+                          ],
                         ),
+                      ),
 
-                        // ── Title / subtitle ──
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                    color: Colors.black87,
-                                  ),
-                                ),
-                                if (subtitle.isNotEmpty) ...[
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    subtitle.toUpperCase(),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Colors.grey[500],
-                                      letterSpacing: 0.3,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
+                      // ── Trailing tinted chevron button ──
+                      // Container(
+                      //   width: 38,
+                      //   height: 38,
+                      //   decoration: BoxDecoration(
+                      //     shape: BoxShape.circle,
+                      //     color: accent.withOpacity(0.12),
+                      //   ),
+                      //   child: Icon(
+                      //     Icons.chevron_right,
+                      //     color: accent,
+                      //     size: 24,
+                      //   ),
+                      // ),
+                    ],
+                  ),
+                ),
 
-                        // ── Trailing arrow circle ──
-                        Padding(
-                          padding: const EdgeInsets.only(right: 12),
-                          child: Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: accent,
-                            ),
-                            child: const Icon(
-                              Icons.chevron_right,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                      ],
+                // ── Decorative bottom-right color swoosh ──
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 64,
+                    height: 16,
+                    decoration: BoxDecoration(
+                      color: accent,
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(32),
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

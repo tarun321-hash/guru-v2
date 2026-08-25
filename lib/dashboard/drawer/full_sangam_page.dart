@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:sizer/sizer.dart';
+import 'package:flutter/services.dart';
 
 import '../../services/api_client_service.dart';
 
@@ -41,6 +42,20 @@ class _FullSangamPageState extends State<FullSangamPage> {
 
   // 2. List to store added bids
   final List<Map<String, dynamic>> _addedBids = [];
+
+  // Row accent colors (cycled) — purely visual, matches the "numbered badge" look
+  static const List<Color> _badgeColors = [
+    Color(0xFFFF6F00), // orange
+    Color(0xFF7B1FA2), // purple
+    Color(0xFF1976D2), // blue
+    Color(0xFF2E7D32), // green
+    Color(0xFFD81B60), // pink
+    Color(0xFF00897B), // teal
+    Color(0xFFF57C00), // orange2
+    Color(0xFF5E35B1), // deep purple
+    Color(0xFF00695C), // dark teal
+    Color(0xFFC2185B), // magenta
+  ];
 
   // Validation Lists (All Panas)
   static const List<String> _allPanas = [
@@ -423,172 +438,230 @@ class _FullSangamPageState extends State<FullSangamPage> {
   }
 
   void showSuccessPopup() {
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (dialogContext) => Center(
-      child: Material(
-        color: Colors.transparent,
-        child: Container(
-          width: 68.w,
-          constraints: const BoxConstraints(maxWidth: 260),
-          padding: const EdgeInsets.all(4), // equal white frame on all 4 sides
-          decoration: BoxDecoration(
-            color: const Color(0xFF4CAF50),
-            borderRadius: BorderRadius.circular(26),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(height: 1.6.h),
-              // ---- Compact check icon (no decorative shapes) ----
-              Container(
-                width: 52,
-                height: 52,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    border: Border.all(color: const Color(0xFF4CAF50), width: 4.5),
-                ),
-                child: const Icon(Icons.check, color: Color(0xFF4CAF50), size: 28, weight: 900),
-                ),
-                SizedBox(height: 0.6.h),
-                Text('BID PLACED',
-                    style: TextStyle(
-                      color: const Color(0xFF0D2B4E),
-                      fontSize: 17.sp,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.5,
-                  )),
-                SizedBox(height: 0.2.h),
-                Text('Successfully!',
-                    style: TextStyle(
-                      color: const Color(0xFF4CAF50),
-                      fontSize: 18.sp,
-                    fontWeight: FontWeight.w600,
-                    fontStyle: FontStyle.italic,
-                  )),
-                SizedBox(height: 1.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(width: 8.w, height: 1, color: Colors.grey.shade300),
-                    SizedBox(width: 1.5.w),
-                    Transform.rotate(
-                      angle: 0.785,
-                      child: Container(width: 6, height: 6, color: const Color(0xFF4CAF50)),
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (dialogContext) => Center(
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                width: 78.w,
+                constraints: const BoxConstraints(maxWidth: 300),
+                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.18),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
                     ),
-                    SizedBox(width: 1.5.w),
-                    Container(width: 8.w, height: 1, color: Colors.grey.shade300),
                   ],
                 ),
-                SizedBox(height: 0.7.h),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 5.w),
-                  child: Text(
-                    'Your bid has been placed successfully.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.black87,
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w500,
-                      height: 1.25,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 1.2.h),
-                // ---- Wavy green footer ----
-                Stack(
-                  alignment: Alignment.bottomCenter,
-                  clipBehavior: Clip.none,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    ClipPath(
-                      clipper: _BidSuccessWaveClipper(),
-                      child: Container(
-                        width: double.infinity,
-                        height: 38,
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Color(0xFF43A047), Color(0xFF1B5E20)],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
+                    // ---- Check icon with halo ring + scattered sparkles ----
+                    SizedBox(
+                      width: 140,
+                      height: 130,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Positioned(
+                            top: 14,
+                            left: 8,
+                            child: Icon(
+                              Icons.auto_awesome,
+                              color: const Color(0xFF1E4FD6),
+                              size: 20,
+                            ),
+                          ),
+                          Positioned(
+                            top: 6,
+                            right: 24,
+                            child: Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xFF1E4FD6),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 52,
+                            right: 4,
+                            child: Icon(
+                              Icons.auto_awesome,
+                              color: const Color(0xFF1E4FD6),
+                              size: 16,
+                            ),
+                          ),
+                          Positioned(
+                            bottom: 26,
+                            left: 16,
+                            child: Container(
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xFF1E4FD6),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            bottom: 10,
+                            right: 18,
+                            child: Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0xFF1E4FD6),
+                                  width: 1.4,
+                                ),
+                              ),
+                            ),
+                          ),
+                          // soft halo behind the circle
+                          Container(
+                            width: 104,
+                            height: 104,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFF1E4FD6).withOpacity(0.07),
+                            ),
+                          ),
+                          // main navy check circle
+                          Container(
+                            width: 82,
+                            height: 82,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF13245E), Color(0xFF1E3A8A)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF1E3A8A,
+                                  ).withOpacity(0.4),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 40,
+                              weight: 900,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 0.6.h),
+                    Text(
+                      'Bid Placed!',
+                      style: TextStyle(
+                        color: const Color(0xFF0D2B4E),
+                        fontSize: 24.sp,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SizedBox(height: 1.4.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 10.w,
+                          height: 1.4,
+                          color: const Color(0xFF1E4FD6).withOpacity(0.35),
+                        ),
+                        SizedBox(width: 2.w),
+                        Transform.rotate(
+                          angle: 0.785,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            color: const Color(0xFF1E4FD6),
                           ),
                         ),
+                        SizedBox(width: 2.w),
+                        Container(
+                          width: 10.w,
+                          height: 1.4,
+                          color: const Color(0xFF1E4FD6).withOpacity(0.35),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 1.4.h),
+                    Text(
+                      'Your bid has been placed successfully.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.black87,
+                        fontSize: 13.5.sp,
+                        fontWeight: FontWeight.w500,
+                        height: 1.3,
+                      ),
+                    ),
+                    SizedBox(height: 2.2.h),
+                    // ---- "Good Luck" pill (display only — dialog still
+                    // auto-closes on its own timer, same as before) ----
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(vertical: 1.6.h),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF13245E), Color(0xFF1E3A8A)],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                        ),
+                        borderRadius: BorderRadius.circular(30),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF1E3A8A).withOpacity(0.35),
+                            blurRadius: 12,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Good Luck ',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16.5.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Text('🍀', style: TextStyle(fontSize: 18)),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-    ),
-  );
-  // 🔗 NEW: auto-close the popup after 2 seconds
-  Future.delayed(const Duration(seconds: 2), () {
-    if (mounted && Navigator.of(context, rootNavigator: true).canPop()) {
-      Navigator.of(context, rootNavigator: true).pop();
-    }
-  });
-}
-
-  // void showSuccessPopup() {
-  //   showDialog(
-  //     context: context,
-  //     barrierDismissible: false,
-  //     builder:
-  //         (_) => Center(
-  //           child: Material(
-  //             color: Colors.transparent,
-  //             child: Container(
-  //               width: 200,
-  //               padding: const EdgeInsets.symmetric(
-  //                 vertical: 28,
-  //                 horizontal: 24,
-  //               ),
-  //               decoration: BoxDecoration(
-  //                 color: Colors.green,
-  //                 borderRadius: BorderRadius.all(Radius.circular(12)),
-  //               ),
-  //               child: Column(
-  //                 mainAxisSize: MainAxisSize.min,
-  //                 children: const [
-  //                   Icon(Icons.check_circle, color: Colors.white, size: 48),
-  //                   SizedBox(height: 12),
-  //                   Text(
-  //                     ' Bids Placed\nSuccessfully',
-  //                     textAlign: TextAlign.center,
-  //                     style: TextStyle(
-  //                       color: Colors.white,
-  //                       fontSize: 18,
-  //                       fontWeight: FontWeight.bold,
-  //                       decoration: TextDecoration.none,
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //             ),
-  //           ),
-  //         ),
-  //   );
-  //   Future.delayed(const Duration(seconds: 2), () {
-  //     if (mounted) Navigator.of(context, rootNavigator: true).pop();
-  //   });
-  // }
+    );
+    // 🔗 unchanged: auto-close the popup after 2 seconds
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted && Navigator.of(context, rootNavigator: true).canPop()) {
+        Navigator.of(context, rootNavigator: true).pop();
+      }
+    });
+  }
 
   void _showApiErrorSnack(ApiException e) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -660,42 +733,222 @@ class _FullSangamPageState extends State<FullSangamPage> {
     }
   }
 
-  Widget _buildPanaField({
-  required TextEditingController controller,
-  required FocusNode focusNode,
-  required String hint,
-  ValueChanged<String>? onChanged,
-}) {
-  return TextField(
-    controller: controller,
-    focusNode: focusNode,
-    keyboardType: TextInputType.number,
-    maxLength: hint == 'Amount' ? null : 3,
-    style: TextStyle(fontSize: 18.sp),
-    onChanged: onChanged,
-    decoration: InputDecoration(
+  // ---------------------------------------------------------------------
+  // UI HELPERS (visual only — no functional changes)
+  // ---------------------------------------------------------------------
+
+  Color _rowColor(int index) => _badgeColors[index % _badgeColors.length];
+
+  Widget _numberBadge(int index) {
+    final color = _rowColor(index);
+    return Container(
+      width: 30,
+      height: 30,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(11),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.35),
+            blurRadius: 6,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Text(
+        (index + 1).toString().padLeft(1, '0'),
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 17.sp,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _pillFieldDecoration({
+    required String hint,
+    required Color color,
+  }) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: TextStyle(
+        fontSize: 16.sp,
+        color: Colors.grey.shade500,
+        overflow: TextOverflow.ellipsis,
+      ),
+      hintMaxLines: 1,
       counterText: "",
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 6,
-        vertical: 12,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+      filled: true,
+      fillColor: Colors.grey.shade50,
       border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: color.withOpacity(0.35)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: color.withOpacity(0.35)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: color, width: 1.6),
+      ),
+    );
+  }
+
+  Widget _amountRupeeChip(Color color) {
+    return Container(
+      margin: const EdgeInsets.only(right: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
         borderRadius: BorderRadius.circular(8),
       ),
-      filled: true,
-      fillColor: Colors.white,
-      // ✅ Replaces hintText: FittedBox auto-shrinks the label so it
-      // always fits fully inside the field, on any screen width.
-      label: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Text(hint, style: TextStyle(fontSize: 16.sp)),
+      child: Text(
+        '₹',
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.w900,
+          fontSize: 14.sp,
+        ),
       ),
-      floatingLabelBehavior: FloatingLabelBehavior.never,
-    ),
-  );
-}
+    );
+  }
+
+  Widget _buildBidRow(int index) {
+    final color = _rowColor(index);
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withOpacity(0.25)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // _numberBadge(index),
+          // SizedBox(width: 2.5.w),
+          Container(width: 1, height: 34, color: Colors.grey.shade200),
+          // SizedBox(width: 1.5.w),
+          Expanded(
+            child: Row(
+              children: [
+                // Open Pana Input
+                Expanded(
+                  // flex: 2,
+                  child: TextField(
+                    controller: _openCtrls[index],
+                    focusNode: _openNodes[index],
+                    keyboardType: TextInputType.number,
+                    maxLength: 3,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    onChanged: (val) {
+                      // Auto focus to Close Pana when 3 digits entered
+                      if (val.length == 3) {
+                        FocusScope.of(context).requestFocus(_closeNodes[index]);
+                      }
+                    },
+                    decoration: _pillFieldDecoration(
+                      hint: 'Open Pana',
+                      color: color,
+                    ),
+                  ),
+                ),
+                SizedBox(width: 1.5.w),
+
+                // Close Pana Input
+                Expanded(
+                  // flex: 2,
+                  child: TextField(
+                    controller: _closeCtrls[index],
+                    focusNode: _closeNodes[index],
+                    keyboardType: TextInputType.number,
+                    maxLength: 3,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    onChanged: (val) {
+                      // Auto focus to Amount when 3 digits entered
+                      if (val.length == 3) {
+                        FocusScope.of(context).requestFocus(_amtNodes[index]);
+                      }
+                    },
+                    decoration: _pillFieldDecoration(
+                      hint: 'Close Pana',
+                      color: color,
+                    ),
+                  ),
+                ),
+                SizedBox(width: 1.5.w),
+
+                // Amount Input
+                Expanded(
+                  // flex: 1,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade50,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: color.withOpacity(0.35)),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // _amountRupeeChip(color),
+                        Expanded(
+                          child: TextField(
+                            controller: _amtCtrls[index],
+                            focusNode: _amtNodes[index],
+                            keyboardType: TextInputType.number,
+                            style: TextStyle(
+                              fontSize: 17.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Amount',
+                              hintStyle: TextStyle(
+                                fontSize: 16.sp,
+                                color: Colors.grey.shade500,
+                              ),
+                              isDense: true,
+                              isCollapsed: true,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 12,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -703,7 +956,7 @@ class _FullSangamPageState extends State<FullSangamPage> {
     if (_loading) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(widget.gameName),
+          title: Text(widget.gameName.toUpperCase()),
           backgroundColor: Colors.deepOrange,
           leading: const BackButton(color: Colors.white),
         ),
@@ -719,7 +972,7 @@ class _FullSangamPageState extends State<FullSangamPage> {
       final error = _loadError!;
       return Scaffold(
         appBar: AppBar(
-          title: Text(widget.gameName),
+          title: Text(widget.gameName.toUpperCase()),
           backgroundColor: Colors.deepOrange,
           leading: const BackButton(color: Colors.white),
         ),
@@ -787,374 +1040,332 @@ class _FullSangamPageState extends State<FullSangamPage> {
       (sum, item) => sum + (item['amount'] as int),
     );
 
+    final bool isOpenStatus = _gameStatusDisplay.toLowerCase() == 'open';
+    final Color statusColor =
+        isOpenStatus ? const Color(0xFF2E7D32) : const Color(0xFFD84315);
+
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
         title: Text(
-          widget.gameName,
+          widget.gameName.toUpperCase(),
           style: TextStyle(
-            fontSize: 20.sp,
-            fontWeight: FontWeight.bold,
+            fontSize: 19.sp,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.5,
             color: Colors.white,
           ),
         ),
+        centerTitle: true,
         backgroundColor: Colors.deepOrange,
         foregroundColor: Colors.white,
+        elevation: 0,
         leading: const BackButton(color: Colors.white),
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF7F7F9),
       body: SafeArea(
-        child: Column(
-          children: [
-            // ─── HEADER ────────────────────────────────────────────────────
-            Container(
-              color: Colors.deepOrange,
-              padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 4.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: InkWell(
-                          onTap: _pickDate,
-                          child: Container(
-                            padding: EdgeInsets.symmetric(vertical: 1.5.h),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.calendar_today,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(4.w, 2.h, 4.w, 3.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // ---- Date + Status ----
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: _pickDate,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.grey.shade200),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 38,
+                                height: 38,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: Colors.deepOrange.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(
+                                  Icons.calendar_today_rounded,
                                   color: Colors.deepOrange,
+                                  size: 20,
                                 ),
-                                SizedBox(width: 2.w),
-                                Text(
-                                  DateFormat(
-                                    'dd/MM/yyyy',
-                                  ).format(_selectedDate),
-                                  style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.deepOrange,
-                                  ),
+                              ),
+                              SizedBox(width: 2.5.w),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      DateFormat(
+                                        'dd/MM/yyyy',
+                                      ).format(_selectedDate),
+                                      style: TextStyle(
+                                        fontSize: 16.5.sp,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.deepOrange,
+                                      ),
+                                    ),
+                                    Text(
+                                      DateFormat('EEEE').format(_selectedDate),
+                                      style: TextStyle(
+                                        fontSize: 14.5.sp,
+                                        color: Colors.grey.shade600,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      SizedBox(width: 4.w),
-                      Expanded(
-                        child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 1.5.h),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Center(
-                            child: Text(
+                    ),
+                    SizedBox(width: 3.w),
+                    Expanded(
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Colors.grey.shade200),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: statusColor,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            SizedBox(width: 2.w),
+                            Text(
                               _gameStatusDisplay,
                               style: TextStyle(
                                 fontSize: 18.sp,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 1.h),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 4.w,
-                      vertical: 1.2.h,
-                    ),
-                    decoration: BoxDecoration(
-                    color: const Color(0xFF1C1C1C), // black background like screenshot
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFF8BC34A),
-                      width: 2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.3),
-                        blurRadius: 6,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                    child: Row(
-  children: [
-    Container(
-      width: 44,
-      height: 44,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: const Color(0xFF8BC34A).withOpacity(0.6),
-          width: 1,
-        ),
-      ),
-      child: Image.asset(
-        'assets/wallet-icon.png',
-        fit: BoxFit.contain,
-      ),
-    ),
-    SizedBox(width: 3.w),
-                        ClipPath(
-                          clipper: _ChevronClipper(),
-                          child: Container(
-                            height: 5.h,
-                            width: 14,
-                            color: const Color(0xFF8BC34A),
-                          ),
-                        ),
-                        SizedBox(width: 3.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-  Text(
-    'Wallet',
-    style: TextStyle(
-      color: Colors.white,
-      fontSize: 17.sp,
-      fontWeight: FontWeight.w500,
-    ),
-  ),
-  SizedBox(height: 0.3.h),
-  Text(
-    '₹ ${_balance!.toStringAsFixed(2)}',
-    style: TextStyle(
-      color: Colors.white, // changed from Color(0xFF8BC34A) to white
-      fontSize: 20.sp,
-      fontWeight: FontWeight.bold,
-    ),
-  ),
-],
-                          ),
-                        ),
-                        Icon(
-                          Icons.chevron_right,
-                          color: Colors.white,
-                          size: 26.sp,
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 1.h),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _OpenCloseTimeCard(
-                          label: 'Open Time',
-                          time: _openTime.replaceAll(' IST', ''),
-                          color: const Color(0xFF2E7D32), // green
-                        ),
-                      ),
-                      SizedBox(width: 2.w),
-                      Expanded(
-                        child: _OpenCloseTimeCard(
-                          label: 'Close Time',
-                          time: _closeTime.replaceAll(' IST', ''),
-                          color: const Color(0xFFD84315), // orange/red
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 0.5.h),
-                ],
-              ),
-            ),
-
-            // ─── SCROLLABLE CONTENT ─────────────────────
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  children: [
-                    // --- 10 Rows of Inputs (Open | Close | Amount) ---
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: 10,
-                      separatorBuilder: (_, __) => SizedBox(height: 1.h),
-                      itemBuilder: (context, index) {
-                        return Row(
-                          children: [
-                            // Open Pana Input
-                            Expanded(
-                              flex: 3,
-                              child: TextField(
-                                controller: _openCtrls[index],
-                                focusNode: _openNodes[index],
-                                keyboardType: TextInputType.number,
-                                maxLength: 3,
-                                style: TextStyle(fontSize: 18.sp),
-                                onChanged: (val) {
-                                  // Auto focus to Close Pana when 3 digits entered
-                                  if (val.length == 3) {
-                                    FocusScope.of(
-                                      context,
-                                    ).requestFocus(_closeNodes[index]);
-                                  }
-                                },
-                                decoration: InputDecoration(
-                                  counterText: "",
-                                  isDense: true,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 12,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  // ✅ FittedBox auto-shrinks the label so it
-                                  // always fits fully, on any screen width.
-                                  label: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      'Open Pana',
-                                      style: TextStyle(fontSize: 16.sp),
-                                    ),
-                                  ),
-                                  floatingLabelBehavior:
-                                      FloatingLabelBehavior.never,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            // Close Pana Input
-                            Expanded(
-                              flex: 3,
-                              child: TextField(
-                                controller: _closeCtrls[index],
-                                focusNode: _closeNodes[index],
-                                keyboardType: TextInputType.number,
-                                maxLength: 3,
-                                style: TextStyle(fontSize: 18.sp),
-                                onChanged: (val) {
-                                  // Auto focus to Amount when 3 digits entered
-                                  if (val.length == 3) {
-                                    FocusScope.of(
-                                      context,
-                                    ).requestFocus(_amtNodes[index]);
-                                  }
-                                },
-                                decoration: InputDecoration(
-                                  counterText: "",
-                                  isDense: true,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 12,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  // ✅ FittedBox auto-shrinks the label so it
-                                  // always fits fully, on any screen width.
-                                  label: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      'Close Pana',
-                                      style: TextStyle(fontSize: 16.sp),
-                                    ),
-                                  ),
-                                  floatingLabelBehavior:
-                                      FloatingLabelBehavior.never,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            // Amount Input
-                            Expanded(
-                              flex: 3,
-                              child: TextField(
-                                controller: _amtCtrls[index],
-                                focusNode: _amtNodes[index],
-                                keyboardType: TextInputType.number,
-                                style: TextStyle(fontSize: 18.sp),
-                                decoration: InputDecoration(
-                                  isDense: true,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 12,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  // ✅ FittedBox auto-shrinks the label so it
-                                  // always fits fully, on any screen width.
-                                  label: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      'Amount',
-                                      style: TextStyle(fontSize: 16.sp),
-                                    ),
-                                  ),
-                                  floatingLabelBehavior:
-                                      FloatingLabelBehavior.never,
-                                ),
+                                fontWeight: FontWeight.w800,
+                                color: statusColor,
                               ),
                             ),
                           ],
-                        );
-                      },
-                    ),
-
-                    SizedBox(height: 2.h),
-
-                    // --- ADD Button ---
-                    Center(
-                      child: ElevatedButton(
-                        onPressed: _addBidsToList,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF8B0000), // Dark Red
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10.w,
-                            vertical: 1.h,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: const Text(
-                          'Add',
-                          style: TextStyle(color: Colors.white, fontSize: 16),
                         ),
                       ),
                     ),
+                  ],
+                ),
+              ),
 
-                    SizedBox(height: 2.h),
+              SizedBox(height: 1.6.h),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.4.h),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9F7EC),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border(
+                    left: BorderSide(color: const Color(0xFF2E7D32), width: 4),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color.fromARGB(
+                        255,
+                        4,
+                        4,
+                        4,
+                      ).withOpacity(0.3),
+                      blurRadius: 14,
+                      offset: Offset(0, 0),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      padding: const EdgeInsets.all(6),
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white,
+                      ),
+                      child: Image.asset(
+                        'assets/wallet-icon.png',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    SizedBox(width: 3.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Wallet Balance',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          SizedBox(height: 0.3.h),
+                          Text(
+                            '₹ ${_balance!.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              color: const Color(0xFF2E7D32),
+                              fontSize: 20.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right,
+                      color: Colors.black45,
+                      size: 24.sp,
+                    ),
+                  ],
+                ),
+              ),
 
-                    // --- Table & Submit ---
-                    if (_addedBids.isNotEmpty) ...[
+              SizedBox(height: 1.6.h),
+
+              // ---- Open / Close Time ----
+              Row(
+                children: [
+                  Expanded(
+                    child: _OpenCloseTimeCard(
+                      label: 'Open Time',
+                      time: _openTime.replaceAll(' IST', ''),
+                      color: const Color(0xFF2E7D32),
+                    ),
+                  ),
+                  SizedBox(width: 3.w),
+                  Expanded(
+                    child: _OpenCloseTimeCard(
+                      label: 'Close Time',
+                      time: _closeTime.replaceAll(' IST', ''),
+                      color: const Color(0xFFD84315),
+                    ),
+                  ),
+                ],
+              ),
+
+              SizedBox(height: 2.2.h),
+
+              Padding(
+                padding: EdgeInsets.only(left: 20),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: Text(
+                        'OPEN PANA',
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 15.5.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 3,
+                      child: Text(
+                        'CLOSE PANA',
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 15.5.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 3,
+                      child: Text(
+                        'AMOUNT',
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 15.5.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 1.h),
+
+              // --- 10 Rows of Inputs (Open | Close | Amount) — numbered badge style ---
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: 10,
+                separatorBuilder: (_, __) => SizedBox(height: 1.2.h),
+                itemBuilder: (context, index) => _buildBidRow(index),
+              ),
+
+              SizedBox(height: 2.h),
+
+              // --- ADD Button ---
+              Center(
+                child: ElevatedButton(
+                  onPressed: _addBidsToList,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF8B0000), // Dark Red
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 1.2.h,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: const Text(
+                    'Add',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 2.h),
+
+              // --- Table & Submit ---
+              if (_addedBids.isNotEmpty) ...[
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.grey.shade200),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
                       // Header
                       Container(
-                        height: 30,
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        decoration: const BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(color: Colors.grey),
-                          ),
-                        ),
+                        height: 34,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        color: Colors.grey.shade50,
                         child: Row(
                           children: const [
                             Expanded(
@@ -1163,7 +1374,7 @@ class _FullSangamPageState extends State<FullSangamPage> {
                                   'NUMBER',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 12,
+                                    fontSize: 13,
                                     height: 1.0,
                                   ),
                                 ),
@@ -1175,7 +1386,7 @@ class _FullSangamPageState extends State<FullSangamPage> {
                                   'AMOUNT',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 12,
+                                    fontSize: 13,
                                     height: 1.0,
                                   ),
                                 ),
@@ -1188,32 +1399,29 @@ class _FullSangamPageState extends State<FullSangamPage> {
 
                       // List Rows
                       ListView.builder(
+                        padding: EdgeInsets.zero,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: _addedBids.length,
                         itemBuilder: (context, index) {
                           final bid = _addedBids[index];
                           return Container(
-                            height: 40, // ✅ FIXED HEIGHT - This is the key!
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            decoration: const BoxDecoration(
+                            height: 42,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            decoration: BoxDecoration(
                               border: Border(
-                                bottom: BorderSide(
-                                  color: Colors.grey,
-                                  width: 0.5,
-                                ),
+                                top: BorderSide(color: Colors.grey.shade100),
                               ),
                             ),
                             child: Row(
                               children: [
-                                // Merged Open*Close Display
                                 Expanded(
                                   child: Center(
                                     child: Text(
                                       '${bid['display']}',
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 12,
+                                        fontSize: 14,
                                         height: 1.0,
                                       ),
                                     ),
@@ -1225,7 +1433,7 @@ class _FullSangamPageState extends State<FullSangamPage> {
                                       '${bid['amount']}',
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 12,
+                                        fontSize: 14,
                                         height: 1.0,
                                       ),
                                     ),
@@ -1238,7 +1446,7 @@ class _FullSangamPageState extends State<FullSangamPage> {
                                     icon: const Icon(
                                       Icons.delete_forever,
                                       color: Colors.red,
-                                      size: 16,
+                                      size: 18,
                                     ),
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
@@ -1257,98 +1465,89 @@ class _FullSangamPageState extends State<FullSangamPage> {
 
                       // Total
                       Container(
-                        height: 32,
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        decoration: const BoxDecoration(
-                          border: Border(top: BorderSide(color: Colors.grey)),
-                        ),
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        color: Colors.grey.shade50,
                         child: Row(
                           children: [
-                            Expanded(
-                              child: Text(
-                                'Total',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                  height: 1.0,
+                            const Expanded(
+                              child: Center(
+                                child: Text(
+                                  'Total',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    height: 1.0,
+                                  ),
                                 ),
-                                textAlign: TextAlign.center,
                               ),
                             ),
                             Expanded(
-                              child: Text(
-                                '$totalAmount',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                  height: 1.0,
+                              child: Center(
+                                child: Text(
+                                  '$totalAmount',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    height: 1.0,
+                                    color: Colors.deepOrange,
+                                  ),
                                 ),
-                                textAlign: TextAlign.center,
                               ),
                             ),
                             const SizedBox(width: 28),
                           ],
                         ),
                       ),
-
-                      SizedBox(height: 2.h),
-
-                      // Submit
-                      Center(
-                        child: ElevatedButton(
-                          onPressed: _submitting ? null : _submitAll,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2E8B57),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 15.w,
-                              vertical: 1.5.h,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child:
-                              _submitting
-                                  ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                  : const Text(
-                                    'Submit',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 18,
-                                    ),
-                                  ),
-                        ),
-                      ),
-                      SizedBox(height: 4.h),
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          ],
+
+                SizedBox(height: 2.2.h),
+
+                // Submit
+                Center(
+                  child: ElevatedButton(
+                    onPressed: _submitting ? null : _submitAll,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2E8B57),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 15.w,
+                        vertical: 1.5.h,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      elevation: 0,
+                    ),
+                    child:
+                        _submitting
+                            ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                            : const Text(
+                              'Submit',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                  ),
+                ),
+                SizedBox(height: 2.h),
+              ],
+            ],
+          ),
         ),
       ),
     );
   }
-}
-
-/// Simple model for each Full-Sangam bid
-class _Bid {
-  final String open, close, session;
-  final double amount;
-  _Bid({
-    required this.open,
-    required this.close,
-    required this.amount,
-    required this.session,
-  });
 }
 
 class _OpenCloseTimeCard extends StatelessWidget {
@@ -1365,17 +1564,17 @@ class _OpenCloseTimeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color, width: 1.5),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withOpacity(0.5), width: 1.4),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.access_time_rounded, color: color, size: 40),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1385,8 +1584,8 @@ class _OpenCloseTimeCard extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: color,
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 15.5.sp,
+                    fontWeight: FontWeight.w700,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1396,8 +1595,8 @@ class _OpenCloseTimeCard extends StatelessWidget {
                   time,
                   style: TextStyle(
                     color: Colors.black,
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 15.5.sp,
+                    fontWeight: FontWeight.w800,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1411,29 +1610,16 @@ class _OpenCloseTimeCard extends StatelessWidget {
   }
 }
 
-class _ChevronClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size size) {
-    final path = Path();
-    path.moveTo(0, 0);
-    path.lineTo(size.width, size.height / 2);
-    path.lineTo(0, size.height);
-    path.close();
-    return path;
-  }
-
-  @override
-  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
-}
-
 class _BidSuccessWaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     final path = Path();
     path.lineTo(0, size.height * 0.85);
     path.quadraticBezierTo(
-      size.width * 0.5, -size.height * 0.55,
-      size.width, size.height * 0.85,
+      size.width * 0.5,
+      -size.height * 0.55,
+      size.width,
+      size.height * 0.85,
     );
     path.lineTo(size.width, size.height);
     path.lineTo(0, size.height);

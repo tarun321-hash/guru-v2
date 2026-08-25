@@ -20,7 +20,7 @@ class AddWalletScreen extends StatefulWidget {
 class _AddWalletScreenState extends State<AddWalletScreen>
     with WidgetsBindingObserver {
   // Config
-  static const _base = 'https://gurujionline.com';
+  static const _base = 'https://gurujionline.shop';
   final _balanceUrl = Uri.parse('$_base/add_wallet_api.php');
   final _depositUrl = Uri.parse('$_base/deposit_request_api.php');
   final _detailsUrl = Uri.parse('$_base/get_payment_details_api.php');
