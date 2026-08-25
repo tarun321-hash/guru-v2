@@ -148,22 +148,15 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
   void _addBidsToList() {
     int addedCount = 0;
     for (int i = 0; i < 10; i++) {
-      String dText = _digitCtrls[i].text.trim();
       String aText = _amountCtrls[i].text.trim();
 
-      if (dText.isNotEmpty && aText.isNotEmpty) {
-        int? digit = int.tryParse(dText);
+      if (aText.isNotEmpty) {
         int? amount = int.tryParse(aText);
 
-        if (digit != null &&
-            amount != null &&
-            digit >= 0 &&
-            digit <= 9 &&
-            amount >= 10) {
+        if (amount != null && amount >= 10) {
           setState(() {
-            _addedBids.add({'digit': digit, 'amount': amount});
+            _addedBids.add({'digit': i, 'amount': amount});
           });
-          _digitCtrls[i].clear();
           _amountCtrls[i].clear();
           addedCount++;
         }
@@ -173,7 +166,7 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
     if (addedCount == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter valid digit (0-9) and amount (>=10)'),
+          content: Text('Please enter a valid amount (minimum ₹10)'),
         ),
       );
     } else {
@@ -978,26 +971,12 @@ class _SingleDigitPageState extends State<SingleDigitPage> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           alignment: Alignment.center,
-                          child: TextField(
-                            controller: _digitCtrls[index],
-                            keyboardType: TextInputType.number,
-                            maxLength: 1,
-                            textAlign: TextAlign.center,
-                            cursorColor: Colors.white,
+                          child: Text(
+                            index.toString(),
                             style: TextStyle(
                               fontSize: 18.sp,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
-                            ),
-                            decoration: InputDecoration(
-                              counterText: '',
-                              isDense: true,
-                              border: InputBorder.none,
-                              hintText: (index + 1).toString().padLeft(1, '0'),
-                              hintStyle: const TextStyle(
-                                color: Colors.white70,
-                                fontWeight: FontWeight.w800,
-                              ),
                             ),
                           ),
                         ),

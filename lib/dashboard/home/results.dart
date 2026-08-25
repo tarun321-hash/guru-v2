@@ -896,22 +896,29 @@ class _ResultsPageState extends State<ResultsPage> {
                   ),
                   const SizedBox(height: 14),
                   // Time, session pill, status pill
-                  Row(
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Icon(
-                        Icons.schedule,
-                        color: Colors.grey.shade500,
-                        size: 16,
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.schedule,
+                            color: Colors.grey.shade500,
+                            size: 16,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            r.timeDisp,
+                            style: TextStyle(
+                              color: Colors.grey.shade600,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        r.timeDisp,
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
-                          fontSize: 13,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -941,54 +948,43 @@ class _ResultsPageState extends State<ResultsPage> {
                           ],
                         ),
                       ),
-                      // ✅ FIX: Expanded must be a direct child of Row/Flex.
-                      // Previously it was nested inside Padding
-                      // (Padding -> Expanded), which threw:
-                      // "Incorrect use of ParentDataWidget... Expanded wants
-                      // to apply FlexParentData but ancestor is Padding".
-                      // That assertion is silently swallowed in release
-                      // builds and blanks the whole page's render output on
-                      // physical devices. Swapped nesting order below —
-                      // Expanded is now the direct Row child, Padding moved
-                      // inside it. No visual/behavioral change otherwise.
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(left: 15.w),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 1.2.h,
+                      // ✅ FIX: swapped Row -> Wrap so this status pill drops
+                      // to its own line on narrow screens instead of being
+                      // squeezed by a fixed 15.w left padding + 16.sp font,
+                      // which caused "Pending" to get clipped/ellipsized on
+                      // some devices. Also dropped the oversized left
+                      // padding and normalized font size to match the
+                      // session pill (12).
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: statusBg,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: statusFg,
+                                shape: BoxShape.circle,
+                              ),
                             ),
-                            decoration: BoxDecoration(
-                              color: statusBg,
-                              borderRadius: BorderRadius.circular(20),
+                            const SizedBox(width: 6),
+                            Text(
+                              resultLine,
+                              style: TextStyle(
+                                color: statusFg,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 6,
-                                  height: 6,
-                                  decoration: BoxDecoration(
-                                    color: statusFg,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    resultLine,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: statusFg,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16.sp,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          ],
                         ),
                       ),
                     ],
